@@ -81,7 +81,7 @@
             </a>
 
             <nav class="hidden md:flex items-center space-x-6 text-sm font-semibold text-slate-600">
-                <a href="#home" onclick="switchTool('merge-pdf')" class="hover:text-blue-600 transition">Home</a>
+                <a href="#home" onclick="switchTool('pdf-jpg')" class="hover:text-blue-600 transition">Home</a>
                 <a href="#tools-section" onclick="document.getElementById('dropdownMenu').classList.toggle('hidden')" class="hover:text-blue-600 transition flex items-center gap-1">Tools <i class="fa-solid fa-angle-down text-xs"></i></a>
                 <a href="#" class="hover:text-blue-600 transition">Features</a>
                 <a href="#" class="hover:text-blue-600 transition">Blog</a>
@@ -93,10 +93,10 @@
                       <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
                       <span class="relative inline-flex rounded-full h-2 w-2 bg-blue-500"></span>
                     </span>
-                    Live Visitors: <span id="visitorCount" class="font-bold">10,248</span>
+                    Live Visitors: <span id="visitorCount" class="font-bold">10,625</span>
                 </div>
 
-                <a href="#workBox" onclick="switchTool('merge-pdf')" class="btn-gradient text-white text-xs md:text-sm font-bold px-4 py-2 rounded-full shadow-md transition">
+                <a href="#workBox" onclick="switchTool('pdf-jpg')" class="btn-gradient text-white text-xs md:text-sm font-bold px-4 py-2 rounded-full shadow-md transition">
                     Get Started
                 </a>
 
@@ -151,18 +151,18 @@
             <div class="bg-white border border-slate-200 shadow-xl rounded-3xl p-6 md:p-8 flex flex-col items-center justify-between min-h-[460px] relative">
                 
                 <h2 id="toolTitle" class="text-xl md:text-2xl font-bold text-blue-900 border-b-2 border-blue-500 pb-2 mb-4 w-full text-center">
-                    PDF Merger Tool
+                    PDF to JPG Converter
                 </h2>
 
                 <div id="workBox" class="w-full flex-grow flex flex-col items-center justify-center p-6 my-2 border-2 border-dashed border-blue-300 bg-blue-50/40 rounded-2xl text-center">
                     <div class="w-16 h-16 bg-theme-gradient text-white rounded-full flex items-center justify-center text-2xl shadow-md mb-3">
-                        <i id="workBoxIcon" class="fa-solid fa-code-merge"></i>
+                        <i id="workBoxIcon" class="fa-solid fa-file-pdf"></i>
                     </div>
                     
-                    <p id="workBoxText" class="text-slate-600 font-medium mb-4">একাধিক PDF ফাইল নির্বাচন করুন</p>
+                    <p id="workBoxText" class="text-slate-600 font-medium mb-4">PDF ফাইল নির্বাচন করুন</p>
                     
                     <div id="inputContainer" class="w-full max-w-md">
-                        <input type="file" id="fileInput" class="hidden" onchange="handleFileSelect(event)">
+                        <input type="file" id="fileInput" class="hidden" accept="application/pdf" onchange="handleFileSelect(event)">
                         <button id="selectBtn" type="button" onclick="document.getElementById('fileInput').click()" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2.5 rounded-lg text-sm font-semibold transition shadow-md">
                             Choose File
                         </button>
@@ -174,7 +174,7 @@
                 </div>
 
                 <button id="mainActionBtn" type="button" onclick="processCurrentTool()" class="w-full btn-gradient text-white font-bold py-3.5 px-6 rounded-xl shadow-lg transition text-base md:text-lg flex items-center justify-center gap-2 mt-4">
-                    <i class="fa-solid fa-download"></i> Merge & Download PDF
+                    <i class="fa-solid fa-download"></i> Convert & Download JPG
                 </button>
             </div>
         </div>
@@ -205,11 +205,11 @@
             }
         });
 
-        let currentTool = 'merge-pdf';
+        let currentTool = 'pdf-jpg';
         let selectedFiles = [];
         let pagesToRemoveList = [];
 
-        let count = parseInt(localStorage.getItem('visitor_count')) || 10497;
+        let count = parseInt(localStorage.getItem('visitor_count')) || 10625;
         function updateVisitorCount() {
             document.getElementById('visitorCount').innerText = count.toLocaleString('en-US');
             localStorage.setItem('visitor_count', count);
@@ -762,7 +762,7 @@
 
         window.onload = function() {
             updateVisitorCount();
-            switchTool('merge-pdf');
+            switchTool('pdf-jpg'); // ডিফল্টভাবে PDF to JPG টুল চালু করা হলো
         };
     </script>
 </body>
