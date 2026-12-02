@@ -18,7 +18,8 @@
     <!-- Canonical & Alternative Links -->
     <link rel="canonical" href="https://toolspulse.net/#home">
 
-    <!-- Favicon & Branding Icons -->
+    <!-- Colorful SVG Favicon + Fallback Icon -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g1' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23ff512f'/%3E%3Cstop offset='50%25' stop-color='%23f09819'/%3E%3Cstop offset='100%25' stop-color='%2300c6ff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='4' y='4' width='56' height='56' rx='16' fill='url(%23g1)'/%3E%3Cpath d='M36 12L18 35h12l-2 17 18-23H34l2-17z' fill='%23ffffff'/%3E%3Ccircle cx='50' cy='14' r='5' fill='%23fde047'/%3E%3C/svg%3E">
     <link rel="icon" href="https://toolspulse.net/assets/favicon.ico" type="image/x-icon">
     <link rel="apple-touch-icon" href="https://toolspulse.net/assets/favicon.ico">
 
@@ -108,41 +109,68 @@
     </div>
 
     <!-- Header Navigation -->
-    <header class="bg-white/80 backdrop-blur-md shadow-sm sticky top-0 z-50 border-b border-slate-100">
-        <div class="container mx-auto px-4 py-3.5 flex justify-between items-center">
+    <header class="bg-white/90 backdrop-blur-md shadow-sm sticky top-0 z-50 border-b border-slate-100">
+        <div class="container mx-auto px-4 py-3.5 flex justify-between items-center gap-4">
             
-            <!-- Brand Logo -->
-            <a href="https://toolspulse.net/#home" class="text-xl font-extrabold flex items-center gap-2 text-blue-700" title="Tools Pulse Home">
-                <i class="fa-solid fa-bolt text-yellow-500"></i> [ToolsPulse](https://toolspulse.net/)
+            <!-- Colorful Brand Logo + Name -->
+            <a href="https://toolspulse.net/#home" class="text-xl font-extrabold flex items-center gap-2.5 shrink-0" title="ToolsPulse Home">
+                <svg class="w-9 h-9 rounded-xl shadow-md shrink-0" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <defs>
+                        <linearGradient id="tpLogoGrad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#FF416C"/>
+                            <stop offset="48%" stop-color="#FF8C00"/>
+                            <stop offset="100%" stop-color="#00B4DB"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="64" height="64" rx="16" fill="url(#tpLogoGrad)"/>
+                    <path d="M36.5 11L17 35.5H30.5L27.5 53L47 28.5H33.5L36.5 11Z" fill="#FFFFFF"/>
+                    <circle cx="51" cy="13" r="5" fill="#FDE047"/>
+                </svg>
+                <span class="bg-gradient-to-r from-rose-600 via-amber-500 to-blue-600 bg-clip-text text-transparent tracking-tight">
+                    ToolsPulse
+                </span>
             </a>
 
-            <!-- Navigation Links -->
-            <nav class="hidden md:flex items-center space-x-6 text-sm font-semibold text-slate-600">
-                <a href="https://toolspulse.net/#home" onclick="switchTool('pdf-jpg')" class="hover:text-blue-600 transition">[Home](https://toolspulse.net/#home)</a>
-                <a href="https://toolspulse.net/#tools-section" onclick="document.getElementById('dropdownMenu').classList.toggle('hidden')" class="hover:text-blue-600 transition flex items-center gap-1">[Tools](https://toolspulse.net/#tools-section) <i class="fa-solid fa-angle-down text-xs"></i></a>
-                <a href="https://toolspulse.net/#" class="hover:text-blue-600 transition">[Features](https://toolspulse.net/#)</a>
-                <a href="https://toolspulse.net/#" class="hover:text-blue-600 transition">Pricing</a>
-                <a href="https://toolspulse.net/#" class="hover:text-blue-600 transition">[Blog](https://toolspulse.net/#)</a>
+            <!-- Navigation Links (Ordered: Home -> Tools -> Kora; Blog removed) -->
+            <nav class="hidden md:flex items-center space-x-3 text-sm font-semibold text-slate-700">
+                <a href="https://toolspulse.net/#home" onclick="switchTool('pdf-jpg')" class="px-3.5 py-2 rounded-lg hover:bg-blue-50 hover:text-blue-700 transition">
+                    Home
+                </a>
+                <a href="https://toolspulse.net/#tools-section" onclick="openToolsMenu(event)" class="px-3.5 py-2 rounded-lg hover:bg-blue-50 hover:text-blue-700 transition flex items-center gap-1.5">
+                    <span>Tools</span>
+                    <i class="fa-solid fa-angle-down text-xs"></i>
+                </a>
+                <a href="https://toolspulse.net/#kora-section" onclick="openKoraComposer(event)" class="px-4 py-2 rounded-lg bg-gradient-to-r from-fuchsia-600 via-purple-600 to-indigo-600 text-white shadow-sm hover:opacity-95 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-robot text-xs"></i>
+                    <span>Kora</span>
+                </a>
             </nav>
 
             <!-- Right Action & Mobile Menu -->
-            <div class="flex items-center gap-3">
+            <div class="flex items-center gap-3 shrink-0">
                 <div class="hidden sm:flex items-center gap-1.5 bg-blue-50 text-blue-700 px-3 py-1 rounded-full text-xs font-semibold">
                     <span class="relative flex h-2 w-2">
-                      <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
-                      <span class="relative inline-flex rounded-full h-2 w-2 bg-blue-500"></span>
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2 w-2 bg-blue-500"></span>
                     </span>
                     Live Visitors: <span id="visitorCount" class="font-bold">10,248</span>
                 </div>
 
-                <a href="https://toolspulse.net/#workBox" onclick="switchTool('pdf-jpg')" class="btn-gradient text-white text-xs md:text-sm font-bold px-4 py-2 rounded-full shadow-md transition">
-                    [Download / Get Started](https://toolspulse.net/#workBox)
+                <a href="https://toolspulse.net/#workBox" onclick="switchTool('pdf-jpg')" class="btn-gradient text-white text-xs md:text-sm font-bold px-4 py-2 rounded-full shadow-md transition whitespace-nowrap">
+                    Download / Start
                 </a>
 
-                <button id="menuBtn" aria-label="Toggle Menu" onclick="document.getElementById('dropdownMenu').classList.toggle('hidden')" class="text-slate-700 text-2xl px-2 focus:outline-none md:hidden">
-                    <i class="fa-solid fa-ellipsis-vertical"></i>
+                <button id="menuBtn" aria-label="Toggle Menu" onclick="document.getElementById('dropdownMenu').classList.toggle('hidden')" class="text-slate-700 text-xl px-2 py-1 rounded-lg hover:bg-slate-100 focus:outline-none md:hidden">
+                    <i class="fa-solid fa-bars"></i>
                 </button>
             </div>
+        </div>
+
+        <!-- Mobile Quick Nav Bar -->
+        <div class="flex md:hidden items-center justify-around border-t border-slate-100 bg-white/95 py-2 px-2 text-xs font-bold">
+            <a href="https://toolspulse.net/#home" onclick="switchTool('pdf-jpg')" class="px-3 py-1.5 rounded-lg text-slate-700 hover:bg-blue-50 hover:text-blue-700">Home</a>
+            <a href="https://toolspulse.net/#tools-section" onclick="openToolsMenu(event)" class="px-3 py-1.5 rounded-lg text-slate-700 hover:bg-blue-50 hover:text-blue-700">Tools</a>
+            <a href="https://toolspulse.net/#kora-section" onclick="openKoraComposer(event)" class="px-3 py-1.5 rounded-lg bg-purple-600 text-white">Kora</a>
         </div>
     </header>
 
@@ -167,7 +195,7 @@
         <button type="button" onclick="switchTool('passport-photo')" class="text-left text-indigo-800 font-semibold hover:underline flex items-center gap-2"><i class="fa-solid fa-id-badge"></i> Passport Photo Maker</button>
     </div>
 
-    <!-- Main Workspace Section (Matching the Reference Screenshot Layout) -->
+    <!-- Main Workspace Section -->
     <section id="home" class="container mx-auto px-4 py-8 flex-grow grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10">
         
         <!-- Left Hero Details -->
@@ -180,16 +208,16 @@
             </p>
             <div class="flex flex-wrap justify-center lg:justify-start gap-4 pt-2">
                 <a href="https://toolspulse.net/#workBox" class="btn-gradient text-white font-bold py-3.5 px-8 rounded-xl shadow-lg transition text-base flex items-center gap-2">
-                    [Get Started Now](https://toolspulse.net/#workBox) <i class="fa-solid fa-arrow-right"></i>
+                    Get Started Now <i class="fa-solid fa-arrow-right"></i>
                 </a>
-                <button type="button" onclick="document.getElementById('dropdownMenu').classList.toggle('hidden')" class="bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 font-bold py-3.5 px-6 rounded-xl shadow-sm transition text-base">
+                <a href="https://toolspulse.net/#tools-section" onclick="openToolsMenu(event)" class="bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 font-bold py-3.5 px-6 rounded-xl shadow-sm transition text-base">
                     Explore Tools
-                </button>
+                </a>
             </div>
         </div>
 
         <!-- Right Interactive Dynamic Tool Work Area -->
-        <div class="lg:col-span-6">
+        <div id="tools-section" class="lg:col-span-6">
             <div class="bg-white border border-slate-200 shadow-xl rounded-3xl p-6 md:p-8 flex flex-col items-center justify-between min-h-[460px] relative">
                 
                 <h2 id="toolTitle" class="text-xl md:text-2xl font-bold text-blue-900 border-b-2 border-blue-500 pb-2 mb-4 w-full text-center">
@@ -226,6 +254,76 @@
 
     </section>
 
+    <!-- Kora AI Agent Updates & Sales Section -->
+    <section id="kora-section" class="container mx-auto px-4 mt-10 relative z-10">
+        <div class="bg-white border border-purple-200 shadow-xl rounded-3xl p-6 md:p-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-slate-100 pb-5 mb-6">
+                <div>
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-purple-100 text-purple-700 mb-2">
+                        <i class="fa-solid fa-robot"></i> Kora AI Agent Hub
+                    </span>
+                    <h2 class="text-2xl font-extrabold text-slate-900">Kora — এআই এজেন্ট মেসেজ ও আপডেট</h2>
+                    <p class="text-sm text-slate-600 mt-1">
+                        অনলাইনে বিক্রির জন্য তৈরি আমাদের এআই এজেন্টের ফিচার, ডেমো, অফার ও আপডেট মেসেজ—লেখা ও ছবি দিয়ে সরাসরি পোস্ট করুন।
+                    </p>
+                </div>
+                <button type="button" onclick="toggleKoraComposer(true)" class="bg-gradient-to-r from-fuchsia-600 via-purple-600 to-indigo-600 hover:opacity-95 text-white font-bold px-5 py-2.5 rounded-xl shadow-md transition text-sm flex items-center justify-center gap-2 shrink-0">
+                    <i class="fa-solid fa-plus-circle"></i> নতুন পোস্ট লিখুন
+                </button>
+            </div>
+
+            <!-- Kora Composer Box -->
+            <div id="koraComposerBox" class="bg-purple-50/60 border border-purple-200 rounded-2xl p-5 mb-8">
+                <h3 class="text-base font-bold text-purple-950 mb-3 flex items-center gap-2">
+                    <i class="fa-solid fa-pen-to-square"></i> Kora পোস্ট তৈরি করুন (লেখা + ছবি)
+                </h3>
+                <form id="koraPostForm" onsubmit="addKoraPost(event)" class="space-y-4">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                        <div class="md:col-span-2">
+                            <label for="koraTitle" class="block text-xs font-bold text-slate-700 mb-1">শিরোনাম / আপডেট বিষয়</label>
+                            <input type="text" id="koraTitle" required placeholder="যেমন: Kora AI Agent v2.0 এখন লাইভ — অটো রিপ্লাই ও সেলস ফ্লো" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-purple-500 outline-none">
+                        </div>
+                        <div>
+                            <label for="koraPriceTag" class="block text-xs font-bold text-slate-700 mb-1">প্যাকেজ / অফার ট্যাগ (ঐচ্ছিক)</label>
+                            <input type="text" id="koraPriceTag" placeholder="যেমন: Pro License Available" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-purple-500 outline-none">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="koraMessage" class="block text-xs font-bold text-slate-700 mb-1">বিস্তারিত মেসেজ / আপডেট</label>
+                        <textarea id="koraMessage" rows="3" required placeholder="এআই এজেন্টের নতুন ফিচার, ব্যবহারের নিয়ম বা বিক্রির আপডেট লিখুন..." class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-purple-500 outline-none"></textarea>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <label class="cursor-pointer bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 text-xs font-bold px-4 py-2 rounded-xl inline-flex items-center gap-2 shadow-sm">
+                                <i class="fa-solid fa-image text-purple-600"></i> ছবি নির্বাচন করুন
+                                <input type="file" id="koraImageInput" accept="image/*" class="hidden" onchange="previewKoraImage(event)">
+                            </label>
+                            <span id="koraImageName" class="text-xs text-slate-500">কোনো ছবি যুক্ত করা হয়নি</span>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="toggleKoraComposer(false)" class="px-4 py-2 rounded-xl border border-slate-300 bg-white text-slate-600 text-xs font-bold hover:bg-slate-100">
+                                লুকান
+                            </button>
+                            <button type="submit" class="px-5 py-2 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-xs font-bold shadow-md flex items-center gap-1.5">
+                                <i class="fa-solid fa-paper-plane"></i> পোস্ট পাবলিশ করুন
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="koraImagePreviewWrap" class="hidden pt-2">
+                        <img id="koraImagePreview" src="" alt="Kora post preview" class="max-h-48 rounded-xl border border-purple-200 object-contain bg-white p-1">
+                    </div>
+                </form>
+            </div>
+
+            <!-- Kora Feed List -->
+            <div id="koraPostsFeed" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+        </div>
+    </section>
+
     <!-- SEO & Info Section -->
     <section class="bg-white border-t border-slate-200 mt-12 py-10 relative z-10">
         <div class="container mx-auto px-4 max-w-4xl text-center">
@@ -254,6 +352,168 @@
         let currentTool = 'pdf-jpg';
         let selectedFiles = [];
         let pagesToRemoveList = [];
+        let koraDraftImageData = '';
+
+        function openToolsMenu(event) {
+            if (event) event.preventDefault();
+            const menu = document.getElementById('dropdownMenu');
+            menu.classList.remove('hidden');
+            const target = document.getElementById('tools-section');
+            if (target) target.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function openKoraComposer(event) {
+            if (event) event.preventDefault();
+            toggleKoraComposer(true);
+            const section = document.getElementById('kora-section');
+            if (section) section.scrollIntoView({ behavior: 'smooth' });
+            setTimeout(() => {
+                const titleInput = document.getElementById('koraTitle');
+                if (titleInput) titleInput.focus();
+            }, 350);
+        }
+
+        function toggleKoraComposer(show) {
+            const box = document.getElementById('koraComposerBox');
+            if (!box) return;
+            if (typeof show === 'boolean') {
+                box.classList.toggle('hidden', !show);
+            } else {
+                box.classList.toggle('hidden');
+            }
+        }
+
+        function previewKoraImage(event) {
+            const file = event.target.files && event.target.files[0];
+            const nameEl = document.getElementById('koraImageName');
+            const wrapEl = document.getElementById('koraImagePreviewWrap');
+            const imgEl = document.getElementById('koraImagePreview');
+
+            if (!file) {
+                koraDraftImageData = '';
+                nameEl.innerText = 'কোনো ছবি যুক্ত করা হয়নি';
+                wrapEl.classList.add('hidden');
+                return;
+            }
+
+            nameEl.innerText = file.name;
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                koraDraftImageData = e.target.result;
+                imgEl.src = koraDraftImageData;
+                wrapEl.classList.remove('hidden');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        const defaultKoraPosts = [
+            {
+                id: 'kora-welcome-1',
+                title: 'Kora AI Agent — স্মার্ট অটোমেশন ও সেলস অ্যাসিস্ট্যান্ট',
+                badge: 'AI Agent Ready',
+                message: 'আমাদের Kora এআই এজেন্ট এখন অনলাইনে বিক্রির জন্য প্রস্তুত। কাস্টমার সাপোর্ট, লিড হ্যান্ডলিং এবং ওয়ার্কফ্লো অটোমেশনের সব আপডেট এখানে নিয়মিত পোস্ট করা হবে।',
+                image: '',
+                date: '2026-12-02'
+            }
+        ];
+
+        function getKoraPosts() {
+            try {
+                const raw = localStorage.getItem('toolspulse_kora_posts');
+                if (!raw) {
+                    localStorage.setItem('toolspulse_kora_posts', JSON.stringify(defaultKoraPosts));
+                    return defaultKoraPosts;
+                }
+                return JSON.parse(raw);
+            } catch (e) {
+                return defaultKoraPosts;
+            }
+        }
+
+        function saveKoraPosts(posts) {
+            try {
+                localStorage.setItem('toolspulse_kora_posts', JSON.stringify(posts));
+            } catch (e) {
+                alert('ছবির সাইজ বড় হওয়ায় ব্রাউজার স্টোরেজে সেভ করা যায়নি; ছোট সাইজের ছবি ব্যবহার করুন।');
+            }
+        }
+
+        function renderKoraPosts() {
+            const feed = document.getElementById('koraPostsFeed');
+            if (!feed) return;
+            const posts = getKoraPosts();
+
+            if (!posts.length) {
+                feed.innerHTML = `<div class="col-span-full text-center py-8 text-sm text-slate-500">এখনো কোনো Kora পোস্ট নেই। উপরে লিখে প্রথম পোস্টটি যুক্ত করুন।</div>`;
+                return;
+            }
+
+            feed.innerHTML = posts.map(post => `
+                <article class="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col justify-between shadow-sm hover:shadow-md transition">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-700">
+                                ${escapeHtml(post.badge || 'Kora Update')}
+                            </span>
+                            <button type="button" onclick="deleteKoraPost('${post.id}')" title="মুছে ফেলুন" class="text-slate-400 hover:text-red-600 text-xs">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </div>
+                        ${post.image ? `<img src="${post.image}" alt="${escapeHtml(post.title)}" class="w-full h-40 object-cover rounded-xl mb-3 border border-slate-200 bg-white">` : ''}
+                        <h4 class="font-bold text-slate-900 text-base mb-1.5">${escapeHtml(post.title)}</h4>
+                        <p class="text-xs text-slate-600 leading-relaxed whitespace-pre-line">${escapeHtml(post.message)}</p>
+                    </div>
+                    <div class="mt-4 pt-2.5 border-t border-slate-200/80 text-[11px] text-slate-400 flex items-center justify-between">
+                        <span><i class="fa-solid fa-robot text-purple-500 mr-1"></i> Kora Agent</span>
+                        <span>${escapeHtml(post.date)}</span>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        function addKoraPost(event) {
+            event.preventDefault();
+            const title = document.getElementById('koraTitle').value.trim();
+            const badge = document.getElementById('koraPriceTag').value.trim() || 'Kora Agent Update';
+            const message = document.getElementById('koraMessage').value.trim();
+
+            if (!title || !message) return;
+
+            const newPost = {
+                id: 'kora-' + Date.now(),
+                title,
+                badge,
+                message,
+                image: koraDraftImageData || '',
+                date: new Date().toISOString().slice(0, 10)
+            };
+
+            const posts = getKoraPosts();
+            posts.unshift(newPost);
+            saveKoraPosts(posts);
+            renderKoraPosts();
+
+            document.getElementById('koraPostForm').reset();
+            koraDraftImageData = '';
+            document.getElementById('koraImageName').innerText = 'কোনো ছবি যুক্ত করা হয়নি';
+            document.getElementById('koraImagePreviewWrap').classList.add('hidden');
+            document.getElementById('koraImagePreview').src = '';
+        }
+
+        function deleteKoraPost(id) {
+            const posts = getKoraPosts().filter(p => p.id !== id);
+            saveKoraPosts(posts);
+            renderKoraPosts();
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
 
         // Live Visitor Counter
         let count = parseInt(localStorage.getItem('visitor_count')) || 10248;
@@ -542,7 +802,6 @@
             }
         }
 
-        // PDF Page Remover Preview with Cross (X) Button over each page
         async function handlePDFPreviewForRemoval(event) {
             selectedFiles = Array.from(event.target.files);
             if (selectedFiles.length === 0) return;
@@ -672,7 +931,6 @@
             });
         }
 
-        // FIXED TOOL 1: PDF Page Remover using marked Cross pages
         async function executePDFRemovePagesFixed(file) {
             const { PDFDocument } = PDFLib;
             const pdfDoc = await PDFDocument.load(await file.arrayBuffer());
@@ -698,7 +956,6 @@
             downloadBlob(pdfBytes, `modified_${file.name}`, "application/pdf");
         }
 
-        // FIXED TOOL 2: Lock PDF (Proper standard encryption using pdf-lib options)
         async function executePDFLockFixed(file) {
             const password = document.getElementById('pdfPassword').value;
             if (!password) return alert("পাসওয়ার্ড ইনপুট দিন!");
@@ -723,7 +980,6 @@
             downloadBlob(pdfBytes, `locked_${file.name}`, "application/pdf");
         }
 
-        // FIXED TOOL 3: Advanced Smart Background Remover (Auto edge contrast mask)
         async function executeBackgroundRemoverFixed(file) {
             return new Promise((resolve) => {
                 const reader = new FileReader();
@@ -782,7 +1038,6 @@
             });
         }
 
-        // FIXED TOOL 4: Passport Size Photo Maker (Proper aspect ratio & background replacement)
         async function executePassportPhotoMakerFixed(file) {
             const bgColor = document.getElementById('passportBgColor').value || '#ffffff';
             return new Promise((resolve) => {
@@ -1069,7 +1324,8 @@
 
         window.onload = function() {
             updateVisitorCount();
-            switchTool('pdf-jpg'); // ডিফল্টভাবে PDF to JPG টুল সেট করা হলো
+            renderKoraPosts();
+            switchTool('pdf-jpg');
         };
     </script>
 </body>
