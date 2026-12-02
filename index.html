@@ -162,7 +162,7 @@
         </div>
     </header>
 
-    <!-- All Tools Menu (Visible Immediately on Load) -->
+    <!-- All Tools Menu (Always Visible) -->
     <div id="dropdownMenu" class="bg-white border-b border-slate-200 shadow-sm px-6 py-4 grid grid-cols-2 md:grid-cols-4 gap-3 text-sm z-40 relative">
         <button type="button" onclick="switchTool('pdf-jpg')" class="text-left text-slate-900 bg-white hover:bg-slate-100 border border-slate-200 px-3 py-2 rounded-xl font-bold transition flex items-center gap-2"><i class="fa-solid fa-file-pdf text-slate-800"></i> <strong>PDF to JPG</strong></button>
         <button type="button" onclick="switchTool('jpg-pdf')" class="text-left text-slate-900 bg-white hover:bg-slate-100 border border-slate-200 px-3 py-2 rounded-xl font-bold transition flex items-center gap-2"><i class="fa-solid fa-file-image text-slate-800"></i> <strong>JPG to PDF</strong></button>
@@ -334,6 +334,7 @@
             if (window.pdfjsLib) {
                 pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js';
             }
+            document.getElementById('dropdownMenu')?.classList.remove('hidden');
         });
 
         let currentTool = 'pdf-jpg';
@@ -368,6 +369,7 @@
             } else {
                 box.classList.toggle('hidden');
             }
+            document.getElementById('dropdownMenu')?.classList.remove('hidden');
         }
 
         function previewKoraImage(event) {
@@ -485,6 +487,7 @@
             document.getElementById('koraImageName').innerHTML = '<strong>কোনো ছবি যুক্ত করা হয়নি</strong>';
             document.getElementById('koraImagePreviewWrap').classList.add('hidden');
             document.getElementById('koraImagePreview').src = '';
+            document.getElementById('dropdownMenu')?.classList.remove('hidden');
         }
 
         function deleteKoraPost(id) {
@@ -552,6 +555,7 @@
                 clearInterval(interval);
                 loader.classList.add('hidden');
                 loader.classList.remove('flex');
+                document.getElementById('dropdownMenu')?.classList.remove('hidden');
             }
         }
 
@@ -697,7 +701,7 @@
             } else if (toolKey === 'resize-kb') {
                 titleEl.innerHTML = "<strong>10 KB to 950 KB Converter</strong>";
                 iconEl.className = "fa-solid fa-compress";
-                textEl.innerHTML = "<strong>আপনার PDF বা ছবি নির্বাচন করুন</strong>";
+                textEl.innerHTML = "<strong>আপনার PDF বা ছবি নির্বাচন করুন (লম্বা বা পাতলা ছবির অনুপাত ঠিক থাকবে)</strong>";
                 inputContainer.innerHTML = `
                     <div class="w-full space-y-3">
                         <div class="bg-white p-3 rounded-lg border border-slate-300 text-left">
@@ -762,7 +766,7 @@
                         break;
                 }
             }
-            // Keep tools menu visible immediately upon load
+            // Keep tools grid visible at all times
             document.getElementById('dropdownMenu').classList.remove('hidden');
         }
 
@@ -788,6 +792,7 @@
                     </div>
                 `;
             }
+            document.getElementById('dropdownMenu')?.classList.remove('hidden');
         }
 
         async function handlePDFPreviewForRemoval(event) {
@@ -1241,44 +1246,151 @@
 
             for (let i = 1; i <= pdf.numPages; i++) {
                 const page = await pdf.getPage(i);
-                const viewport = page.getViewport({ scale: 1.8 });
+                const scale = 1.8;
+                const viewport = page.getViewport({ scale: scale });
                 const canvas = document.createElement('canvas');
-                canvas.height = viewport.height; 
-                canvas.width = viewport.width;
-                await page.render({ canvasContext: canvas.getContext('2d'), viewport: viewport }).promise;
-                const imgData = canvas.toDataURL('image/jpeg', 0.75);
+                canvas.height = Math.round(viewport.height); 
+                canvas.width = Math.round(viewport.width);
+                const ctx = canvas.getContext('2d');
+                ctx.imageSmoothingEnabled = true;
+                ctx.imageSmoothingQuality = 'high';
+                await page.render({ canvasContext: ctx, viewport: viewport }).promise;
+                const imgData = canvas.toDataURL('image/jpeg', 0.78);
 
-                if (i === 1) doc = new jsPDF('p', 'pt', [viewport.width / 1.8, viewport.height / 1.8]);
-                else doc.addPage([viewport.width / 1.8, viewport.height / 1.8], 'p');
+                const pageW = viewport.width / scale;
+                const pageH = viewport.height / scale;
+                const orientation = pageW > pageH ? 'l' : 'p';
 
-                doc.addImage(imgData, 'JPEG', 0, 0, viewport.width / 1.8, viewport.height / 1.8);
+                if (i === 1) doc = new jsPDF(orientation, 'pt', [pageW, pageH]);
+                else doc.addPage([pageW, pageH], orientation);
+
+                doc.addImage(imgData, 'JPEG', 0, 0, pageW, pageH);
             }
 
             downloadBlob(await doc.output('arraybuffer'), `compressed_${file.name}`, "application/pdf");
         }
 
-        async function executeImageCompressUltraClear(file, targetKB = 100) {
-            return new Promise((resolve) => {
+        // Fixed aspect-ratio & proportion preservation for tall/narrow/wide mobile photos in 10 KB to 950 KB Converter
+        async function loadImageWithExactRatio(file) {
+            if (typeof createImageBitmap === 'function') {
+                try {
+                    const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+                    return {
+                        source: bitmap,
+                        width: bitmap.width,
+                        height: bitmap.height,
+                        cleanup: () => { if (typeof bitmap.close === 'function') bitmap.close(); }
+                    };
+                } catch (e) {
+                    // Fallback to HTMLImageElement below
+                }
+            }
+
+            return new Promise((resolve, reject) => {
                 const reader = new FileReader();
-                reader.readAsDataURL(file);
                 reader.onload = function (e) {
                     const img = new Image();
-                    img.src = e.target.result;
                     img.onload = function () {
-                        const canvas = document.createElement('canvas');
-                        canvas.width = img.width;
-                        canvas.height = img.height;
-                        const ctx = canvas.getContext('2d');
-                        ctx.drawImage(img, 0, 0);
-
-                        const link = document.createElement('a');
-                        link.href = canvas.toDataURL('image/jpeg', 0.70);
-                        link.download = `compressed_${file.name}`;
-                        link.click();
-                        resolve();
+                        const w = img.naturalWidth || img.width;
+                        const h = img.naturalHeight || img.height;
+                        resolve({
+                            source: img,
+                            width: w,
+                            height: h,
+                            cleanup: () => {}
+                        });
                     };
+                    img.onerror = reject;
+                    img.src = e.target.result;
                 };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
             });
+        }
+
+        function canvasToBlobAsync(canvas, mimeType, quality) {
+            return new Promise((resolve) => {
+                canvas.toBlob((blob) => resolve(blob), mimeType, quality);
+            });
+        }
+
+        async function executeImageCompressUltraClear(file, targetKB = 100) {
+            const targetBytes = Math.max(10 * 1024, Math.min(950 * 1024, targetKB * 1024));
+            const media = await loadImageWithExactRatio(file);
+
+            try {
+                const origW = media.width;
+                const origH = media.height;
+                const aspectRatio = origW / origH;
+
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                ctx.imageSmoothingEnabled = true;
+                ctx.imageSmoothingQuality = 'high';
+
+                // Preserve exact aspect ratio whether tall (portrait) or wide/narrow (landscape)
+                let scaleFactor = 1.0;
+                const maxDimension = 3200;
+                if (Math.max(origW, origH) > maxDimension) {
+                    scaleFactor = maxDimension / Math.max(origW, origH);
+                }
+
+                let bestBlob = null;
+                let attempts = 0;
+
+                while (attempts < 12) {
+                    attempts++;
+                    const drawW = Math.max(1, Math.round(origW * scaleFactor));
+                    const drawH = Math.max(1, Math.round(drawW / aspectRatio));
+
+                    canvas.width = drawW;
+                    canvas.height = drawH;
+                    ctx.clearRect(0, 0, drawW, drawH);
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(0, 0, drawW, drawH);
+                    ctx.imageSmoothingEnabled = true;
+                    ctx.imageSmoothingQuality = 'high';
+                    ctx.drawImage(media.source, 0, 0, drawW, drawH);
+
+                    let minQ = 0.25;
+                    let maxQ = 0.95;
+                    let chosenBlob = null;
+
+                    for (let i = 0; i < 6; i++) {
+                        const midQ = (minQ + maxQ) / 2;
+                        const testBlob = await canvasToBlobAsync(canvas, 'image/jpeg', midQ);
+                        if (!testBlob) break;
+                        chosenBlob = testBlob;
+                        if (testBlob.size <= targetBytes) {
+                            minQ = midQ;
+                        } else {
+                            maxQ = midQ;
+                        }
+                    }
+
+                    bestBlob = chosenBlob;
+
+                    if (bestBlob && bestBlob.size <= targetBytes) {
+                        break;
+                    }
+
+                    // If even low JPEG quality is still larger than targetBytes, reduce dimensions proportionally without cropping
+                    scaleFactor *= 0.82;
+                    if (Math.min(origW * scaleFactor, origH * scaleFactor) < 120) {
+                        break;
+                    }
+                }
+
+                const finalBlob = bestBlob || await canvasToBlobAsync(canvas, 'image/jpeg', 0.75);
+                const baseName = file.name.replace(/\.[^/.]+$/, "");
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(finalBlob);
+                link.download = `compressed_${baseName}.jpg`;
+                link.click();
+                setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+            } finally {
+                media.cleanup();
+            }
         }
 
         function executeURLShortener() {
@@ -1308,12 +1420,14 @@
             link.href = URL.createObjectURL(blob);
             link.download = filename;
             link.click();
+            setTimeout(() => URL.revokeObjectURL(link.href), 5000);
         }
 
         window.onload = function() {
             updateVisitorCount();
             renderKoraPosts();
             switchTool('pdf-jpg');
+            document.getElementById('dropdownMenu')?.classList.remove('hidden');
         };
     </script>
 </body>
