@@ -18,8 +18,8 @@
     <!-- Canonical & Alternative Links -->
     <link rel="canonical" href="https://toolspulse.net/#home">
 
-    <!-- Colorful SVG Favicon -->
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='favGrad' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%233b82f6'/%3E%3Cstop offset='40%25' stop-color='%23a855f7'/%3E%3Cstop offset='70%25' stop-color='%23ec4899'/%3E%3Cstop offset='100%25' stop-color='%2310b981'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23favGrad)'/%3E%3Cpath d='M16 16 C 16 16, 26 10, 36 14 C 44 17.5, 48 24, 44 32 C 40 40, 28 44, 24 50 C 20 56, 16 52, 16 52 Z' fill='none' stroke='%23ffffff' stroke-width='6' stroke-linecap='round'/%3E%3Cpath d='M30 16 C 30 16, 38 14, 46 22 C 54 30, 50 42, 40 46 C 30 50, 22 52, 22 52' fill='none' stroke='%23fde047' stroke-width='4.5' stroke-linecap='round'/%3E%3C/svg%3E">
+    <!-- Clean SVG Favicon -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111827'/%3E%3Cpath d='M16 16 C 16 16, 26 10, 36 14 C 44 17.5, 48 24, 44 32 C 40 40, 28 44, 24 50 C 20 56, 16 52, 16 52 Z' fill='none' stroke='%23ffffff' stroke-width='6' stroke-linecap='round'/%3E%3Cpath d='M30 16 C 30 16, 38 14, 46 22 C 54 30, 50 42, 40 46 C 30 50, 22 52, 22 52' fill='none' stroke='%23e5e7eb' stroke-width='4.5' stroke-linecap='round'/%3E%3C/svg%3E">
     <link rel="icon" href="https://toolspulse.net/assets/favicon.ico" type="image/x-icon">
     <link rel="apple-touch-icon" href="https://toolspulse.net/assets/favicon.ico">
 
@@ -50,119 +50,85 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 
     <style>
-        /* Colorful Gradient & Modern Global Styling */
-        .bg-theme-gradient {
-            background: linear-gradient(135deg, #1d4ed8 0%, #6d28d9 55%, #db2777 100%);
+        /* Clean Monochrome / Neutral Styling with Bold Typography */
+        .bg-theme-neutral {
+            background-color: #111827;
         }
-        .btn-gradient {
-            background: linear-gradient(135deg, #2563eb 0%, #4f46e5 55%, #7c3aed 100%);
+        .btn-neutral {
+            background-color: #111827;
+            color: #ffffff;
         }
-        .btn-gradient:hover {
-            background: linear-gradient(135deg, #1d4ed8 0%, #4338ca 55%, #6d28d9 100%);
+        .btn-neutral:hover {
+            background-color: #1f2937;
         }
-        .btn-vibrant {
-            background: linear-gradient(135deg, #7c3aed 0%, #c026d3 55%, #ec4899 100%);
+        .btn-secondary-neutral {
+            background-color: #374151;
+            color: #ffffff;
         }
-        .btn-vibrant:hover {
-            background: linear-gradient(135deg, #6d28d9 0%, #a21caf 55%, #db2777 100%);
+        .btn-secondary-neutral:hover {
+            background-color: #1f2937;
         }
-        .colorful-canvas-bg {
-            background:
-                radial-gradient(circle at 12% 18%, rgba(56, 189, 248, 0.28), transparent 38%),
-                radial-gradient(circle at 86% 16%, rgba(192, 132, 252, 0.3), transparent 40%),
-                radial-gradient(circle at 75% 78%, rgba(251, 113, 133, 0.25), transparent 42%),
-                linear-gradient(135deg, #f0f4ff 0%, #f4f2ff 48%, #fdf2f7 100%);
+        .clean-canvas-bg {
+            background-color: #f8fafc;
         }
-        .hero-bg-shape {
-            position: absolute;
-            top: 0;
-            right: 0;
-            width: 65%;
-            height: 100%;
-            background: linear-gradient(135deg, rgba(99, 102, 241, 0.15) 0%, rgba(236, 72, 153, 0.15) 55%, rgba(56, 189, 248, 0.2) 100%);
-            border-bottom-left-radius: 50% 100%;
-            z-index: 0;
-            pointer-events: none;
-        }
-        .glass-tool-card {
-            background: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(248, 250, 255, 0.98) 100%);
-            box-shadow: 0 22px 50px -15px rgba(79, 70, 229, 0.18), 0 8px 20px -10px rgba(236, 72, 153, 0.12);
+        .clean-tool-card {
+            background-color: #ffffff;
+            box-shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.12);
         }
         .kora-panel-bg {
-            background: linear-gradient(135deg, #120a2a 0%, #2b083b 52%, #0b1528 100%);
+            background-color: #111827;
         }
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
-        @keyframes rollBall {
-            0% { left: 0%; transform: rotate(0deg); }
-            50% { left: calc(100% - 24px); transform: rotate(360deg); }
-            100% { left: 0%; transform: rotate(720deg); }
-        }
-        .animate-ball {
-            animation: rollBall 2.5s infinite ease-in-out;
-        }
     </style>
 </head>
-<body class="colorful-canvas-bg text-slate-800 min-h-screen flex flex-col font-sans relative overflow-x-hidden">
-
-    <!-- Background Decorative Shape -->
-    <div class="hero-bg-shape"></div>
+<body class="clean-canvas-bg text-slate-900 min-h-screen flex flex-col font-sans relative overflow-x-hidden">
 
     <!-- Global Processing Overlay / Loader -->
     <div id="globalLoader" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-[100] hidden flex-col items-center justify-center p-4">
-        <div class="bg-white rounded-2xl p-6 md:p-8 max-w-md w-full shadow-2xl text-center space-y-4">
-            <h3 class="text-lg font-bold text-slate-800">Processing Your Request</h3>
+        <div class="bg-white rounded-2xl p-6 md:p-8 max-w-md w-full shadow-2xl text-center space-y-4 border border-slate-200">
+            <h3 class="text-lg font-extrabold text-slate-900">Processing Your Request</h3>
             
             <div class="relative w-full bg-slate-200 h-6 rounded-full overflow-hidden p-1 shadow-inner flex items-center">
-                <div id="progressBarFill" class="bg-gradient-to-r from-blue-600 via-purple-600 to-pink-500 h-full rounded-full transition-all duration-200 w-0"></div>
+                <div id="progressBarFill" class="bg-slate-900 h-full rounded-full transition-all duration-200 w-0"></div>
                 
-                <div id="loaderBall" class="absolute top-1/2 -translate-y-1/2 text-lg text-slate-800 leading-none transition-all duration-100 left-1">
-                    <i class="fa-solid fa-futbol text-blue-600 animate-spin"></i>
+                <div id="loaderBall" class="absolute top-1/2 -translate-y-1/2 text-lg text-slate-900 leading-none transition-all duration-100 left-1">
+                    <i class="fa-solid fa-futbol text-slate-900 animate-spin"></i>
                 </div>
 
-                <span id="progressPercent" class="absolute inset-0 flex items-center justify-center text-xs font-black text-slate-700 drop-shadow">0%</span>
+                <span id="progressPercent" class="absolute inset-0 flex items-center justify-center text-xs font-black text-slate-900">0%</span>
             </div>
 
-            <p class="text-sm font-semibold text-purple-700 animate-pulse">Creating, please wait...</p>
+            <p class="text-sm font-bold text-slate-800 animate-pulse">Creating, please wait...</p>
         </div>
     </div>
 
     <!-- Header Navigation -->
-    <header class="bg-white/85 backdrop-blur-md shadow-sm sticky top-0 z-50 border-b border-indigo-100/80">
+    <header class="bg-white sticky top-0 z-50 border-b border-slate-200 shadow-sm">
         <div class="container mx-auto px-4 py-3.5 flex justify-between items-center gap-4">
             
-            <!-- Colorful SVG Logo with Abstract "PT" flow shape -->
-            <a href="https://toolspulse.net/#home" class="text-2xl font-extrabold flex items-center gap-3 shrink-0" title="ToolsPulse Home">
-                <svg class="w-10 h-10 rounded-xl shadow-lg shrink-0" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                    <defs>
-                        <linearGradient id="tpLogoGrad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
-                            <stop offset="0%" stop-color="#3b82f6"/>
-                            <stop offset="40%" stop-color="#a855f7"/>
-                            <stop offset="70%" stop-color="#ec4899"/>
-                            <stop offset="100%" stop-color="#10b981"/>
-                        </linearGradient>
-                    </defs>
-                    <rect width="64" height="64" rx="16" fill="url(#tpLogoGrad)"/>
-                    <!-- Modern swirling curve PT layout of image_0 -->
+            <!-- Clean Monochrome Logo -->
+            <a href="https://toolspulse.net/#home" class="text-2xl font-black flex items-center gap-3 shrink-0 text-slate-900" title="ToolsPulse Home">
+                <svg class="w-10 h-10 rounded-xl shadow shrink-0" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <rect width="64" height="64" rx="16" fill="#111827"/>
                     <path d="M16 16 C 16 16, 26 10, 36 14 C 44 17.5, 48 24, 44 32 C 40 40, 28 44, 24 50 C 20 56, 16 52, 16 52 Z" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
-                    <path d="M30 16 C 30 16, 38 14, 46 22 C 54 30, 50 42, 40 46 C 30 50, 22 52, 22 52" fill="none" stroke="#fde047" stroke-width="4.5" stroke-linecap="round"/>
+                    <path d="M30 16 C 30 16, 38 14, 46 22 C 54 30, 50 42, 40 46 C 30 50, 22 52, 22 52" fill="none" stroke="#d1d5db" stroke-width="4.5" stroke-linecap="round"/>
                 </svg>
-                <span class="bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 bg-clip-text text-transparent tracking-tight font-black">
+                <span class="text-slate-900 tracking-tight font-black">
                     ToolsPulse
                 </span>
             </a>
 
             <!-- Navigation Links -->
-            <nav class="hidden md:flex items-center space-x-3 text-sm font-semibold text-slate-700">
-                <a href="https://toolspulse.net/#home" onclick="switchTool('pdf-jpg')" class="px-3.5 py-2 rounded-lg hover:bg-indigo-50 hover:text-indigo-700 transition">
+            <nav class="hidden md:flex items-center space-x-3 text-sm font-bold text-slate-900">
+                <a href="https://toolspulse.net/#home" onclick="switchTool('pdf-jpg')" class="px-3.5 py-2 rounded-lg hover:bg-slate-100 text-slate-900 font-bold transition">
                     Home
                 </a>
-                <a href="https://toolspulse.net/#tools-section" onclick="openToolsMenu(event)" class="px-3.5 py-2 rounded-lg hover:bg-indigo-50 hover:text-indigo-700 transition flex items-center gap-1.5">
+                <a href="https://toolspulse.net/#tools-section" onclick="openToolsMenu(event)" class="px-3.5 py-2 rounded-lg hover:bg-slate-100 text-slate-900 font-bold transition flex items-center gap-1.5">
                     <span>Tools</span>
                     <i class="fa-solid fa-angle-down text-xs"></i>
                 </a>
-                <a href="https://toolspulse.net/#kora-section" onclick="openKoraComposer(event)" class="px-4 py-2 rounded-lg btn-vibrant text-white shadow-sm hover:opacity-95 transition flex items-center gap-1.5">
+                <a href="https://toolspulse.net/#kora-section" onclick="openKoraComposer(event)" class="px-4 py-2 rounded-lg btn-neutral text-white font-bold shadow-sm transition flex items-center gap-1.5">
                     <i class="fa-solid fa-robot text-xs"></i>
                     <span>Kora</span>
                 </a>
@@ -170,104 +136,104 @@
 
             <!-- Right Action & Mobile Menu -->
             <div class="flex items-center gap-3 shrink-0">
-                <div class="hidden sm:flex items-center gap-1.5 bg-gradient-to-r from-cyan-50 to-indigo-50 border border-indigo-200/70 text-indigo-700 px-3 py-1 rounded-full text-xs font-semibold">
+                <div class="hidden sm:flex items-center gap-1.5 bg-slate-100 border border-slate-300 text-slate-900 px-3 py-1 rounded-full text-xs font-bold">
                     <span class="relative flex h-2 w-2">
-                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                        <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-slate-600 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2 w-2 bg-slate-900"></span>
                     </span>
-                    Live Visitors: <span id="visitorCount" class="font-bold">10,248</span>
+                    Live Visitors: <span id="visitorCount" class="font-extrabold">10,248</span>
                 </div>
 
-                <a href="https://toolspulse.net/#workBox" onclick="switchTool('pdf-jpg')" class="btn-gradient text-white text-xs md:text-sm font-bold px-4 py-2 rounded-full shadow-md transition whitespace-nowrap">
+                <a href="https://toolspulse.net/#workBox" onclick="switchTool('pdf-jpg')" class="btn-neutral text-white text-xs md:text-sm font-bold px-4 py-2 rounded-full shadow transition whitespace-nowrap">
                     Download / Start
                 </a>
 
-                <button id="menuBtn" aria-label="Toggle Menu" onclick="document.getElementById('dropdownMenu').classList.toggle('hidden')" class="text-slate-700 text-xl px-2 py-1 rounded-lg hover:bg-slate-100 focus:outline-none md:hidden">
+                <button id="menuBtn" aria-label="Toggle Menu" onclick="document.getElementById('dropdownMenu').classList.toggle('hidden')" class="text-slate-900 text-xl px-2 py-1 rounded-lg hover:bg-slate-100 focus:outline-none md:hidden font-bold">
                     <i class="fa-solid fa-bars"></i>
                 </button>
             </div>
         </div>
 
         <!-- Mobile Quick Nav Bar -->
-        <div class="flex md:hidden items-center justify-around border-t border-indigo-100 bg-white/95 py-2 px-2 text-xs font-bold">
-            <a href="https://toolspulse.net/#home" onclick="switchTool('pdf-jpg')" class="px-3 py-1.5 rounded-lg text-slate-700 hover:bg-indigo-50 hover:text-indigo-700">Home</a>
-            <a href="https://toolspulse.net/#tools-section" onclick="openToolsMenu(event)" class="px-3 py-1.5 rounded-lg text-slate-700 hover:bg-indigo-50 hover:text-indigo-700">Tools</a>
-            <a href="https://toolspulse.net/#kora-section" onclick="openKoraComposer(event)" class="px-3 py-1.5 rounded-lg btn-vibrant text-white">Kora</a>
+        <div class="flex md:hidden items-center justify-around border-t border-slate-200 bg-white py-2 px-2 text-xs font-bold">
+            <a href="https://toolspulse.net/#home" onclick="switchTool('pdf-jpg')" class="px-3 py-1.5 rounded-lg text-slate-900 font-bold hover:bg-slate-100">Home</a>
+            <a href="https://toolspulse.net/#tools-section" onclick="openToolsMenu(event)" class="px-3 py-1.5 rounded-lg text-slate-900 font-bold hover:bg-slate-100">Tools</a>
+            <a href="https://toolspulse.net/#kora-section" onclick="openKoraComposer(event)" class="px-3 py-1.5 rounded-lg btn-neutral text-white font-bold">Kora</a>
         </div>
     </header>
 
-    <!-- Dropdown / All Tools Menu -->
-    <div id="dropdownMenu" class="hidden bg-white/95 backdrop-blur-md border-b border-indigo-100 shadow-xl px-6 py-4 grid grid-cols-2 md:grid-cols-4 gap-3 text-sm z-40 relative animate-fadeIn">
-        <button type="button" onclick="switchTool('pdf-jpg')" class="text-left text-rose-700 bg-rose-50/70 hover:bg-rose-100/80 px-3 py-2 rounded-xl font-semibold transition flex items-center gap-2"><i class="fa-solid fa-file-pdf text-rose-600"></i> PDF to JPG</button>
-        <button type="button" onclick="switchTool('jpg-pdf')" class="text-left text-indigo-700 bg-indigo-50/70 hover:bg-indigo-100/80 px-3 py-2 rounded-xl font-semibold transition flex items-center gap-2"><i class="fa-solid fa-file-image text-indigo-600"></i> JPG to PDF</button>
-        <button type="button" onclick="switchTool('pdf-word')" class="text-left text-blue-700 bg-blue-50/70 hover:bg-blue-100/80 px-3 py-2 rounded-xl font-semibold transition flex items-center gap-2"><i class="fa-solid fa-file-word text-blue-600"></i> PDF to Word</button>
-        <button type="button" onclick="switchTool('word-pdf')" class="text-left text-purple-700 bg-purple-50/70 hover:bg-purple-100/80 px-3 py-2 rounded-xl font-semibold transition flex items-center gap-2"><i class="fa-solid fa-file-lines text-purple-600"></i> Word to PDF</button>
-        <button type="button" onclick="switchTool('word-excel')" class="text-left text-emerald-700 bg-emerald-50/70 hover:bg-emerald-100/80 px-3 py-2 rounded-xl font-semibold transition flex items-center gap-2"><i class="fa-solid fa-file-excel text-emerald-600"></i> Word to Excel</button>
-        <button type="button" onclick="switchTool('merge-pdf')" class="text-left text-amber-800 bg-amber-50/80 hover:bg-amber-100/80 px-3 py-2 rounded-xl font-semibold transition flex items-center gap-2"><i class="fa-solid fa-code-merge text-amber-600"></i> Merger PDF</button>
-        <button type="button" onclick="switchTool('resizer')" class="text-left text-cyan-800 bg-cyan-50/80 hover:bg-cyan-100/80 px-3 py-2 rounded-xl font-semibold transition flex items-center gap-2"><i class="fa-solid fa-crop-simple text-cyan-600"></i> Image Resizer</button>
-        <button type="button" onclick="switchTool('url-short')" class="text-left text-fuchsia-800 bg-fuchsia-50/80 hover:bg-fuchsia-100/80 px-3 py-2 rounded-xl font-semibold transition flex items-center gap-2"><i class="fa-solid fa-link text-fuchsia-600"></i> URL Shortener</button>
-        <button type="button" onclick="switchTool('qr-gen')" class="text-left text-violet-800 bg-violet-50/80 hover:bg-violet-100/80 px-3 py-2 rounded-xl font-semibold transition flex items-center gap-2"><i class="fa-solid fa-qrcode text-violet-600"></i> QR Code Generator</button>
-        <button type="button" onclick="switchTool('resize-kb')" class="text-left text-teal-800 bg-teal-50/80 hover:bg-teal-100/80 px-3 py-2 rounded-xl font-semibold transition flex items-center gap-2"><i class="fa-solid fa-compress text-teal-600"></i> 10 KB to 950 KB Converter</button>
-        <button type="button" onclick="switchTool('remove-pages')" class="text-left text-red-700 bg-red-50/70 hover:bg-red-100/80 px-3 py-2 rounded-xl font-semibold transition flex items-center gap-2"><i class="fa-solid fa-trash-can text-red-600"></i> PDF Page Remover</button>
-        <button type="button" onclick="switchTool('add-page-num')" class="text-left text-sky-800 bg-sky-50/80 hover:bg-sky-100/80 px-3 py-2 rounded-xl font-semibold transition flex items-center gap-2"><i class="fa-solid fa-list-ol text-sky-600"></i> Add Page Numbers</button>
-        <button type="button" onclick="switchTool('add-watermark')" class="text-left text-orange-800 bg-orange-50/80 hover:bg-orange-100/80 px-3 py-2 rounded-xl font-semibold transition flex items-center gap-2"><i class="fa-solid fa-stamp text-orange-600"></i> Add Watermark</button>
-        <button type="button" onclick="switchTool('lock-pdf')" class="text-left text-slate-800 bg-slate-100/80 hover:bg-slate-200/80 px-3 py-2 rounded-xl font-semibold transition flex items-center gap-2"><i class="fa-solid fa-lock text-slate-700"></i> Lock PDF</button>
-        <button type="button" onclick="switchTool('bg-remove')" class="text-left text-pink-800 bg-pink-50/80 hover:bg-pink-100/80 px-3 py-2 rounded-xl font-semibold transition flex items-center gap-2"><i class="fa-solid fa-wand-magic-sparkles text-pink-600"></i> Background Remover</button>
-        <button type="button" onclick="switchTool('passport-photo')" class="text-left text-emerald-800 bg-emerald-50/80 hover:bg-emerald-100/80 px-3 py-2 rounded-xl font-semibold transition flex items-center gap-2"><i class="fa-solid fa-id-badge text-emerald-600"></i> Passport Photo Maker</button>
+    <!-- All Tools Menu (Visible Immediately on Load) -->
+    <div id="dropdownMenu" class="bg-white border-b border-slate-200 shadow-sm px-6 py-4 grid grid-cols-2 md:grid-cols-4 gap-3 text-sm z-40 relative">
+        <button type="button" onclick="switchTool('pdf-jpg')" class="text-left text-slate-900 bg-white hover:bg-slate-100 border border-slate-200 px-3 py-2 rounded-xl font-bold transition flex items-center gap-2"><i class="fa-solid fa-file-pdf text-slate-800"></i> <strong>PDF to JPG</strong></button>
+        <button type="button" onclick="switchTool('jpg-pdf')" class="text-left text-slate-900 bg-white hover:bg-slate-100 border border-slate-200 px-3 py-2 rounded-xl font-bold transition flex items-center gap-2"><i class="fa-solid fa-file-image text-slate-800"></i> <strong>JPG to PDF</strong></button>
+        <button type="button" onclick="switchTool('pdf-word')" class="text-left text-slate-900 bg-white hover:bg-slate-100 border border-slate-200 px-3 py-2 rounded-xl font-bold transition flex items-center gap-2"><i class="fa-solid fa-file-word text-slate-800"></i> <strong>PDF to Word</strong></button>
+        <button type="button" onclick="switchTool('word-pdf')" class="text-left text-slate-900 bg-white hover:bg-slate-100 border border-slate-200 px-3 py-2 rounded-xl font-bold transition flex items-center gap-2"><i class="fa-solid fa-file-lines text-slate-800"></i> <strong>Word to PDF</strong></button>
+        <button type="button" onclick="switchTool('word-excel')" class="text-left text-slate-900 bg-white hover:bg-slate-100 border border-slate-200 px-3 py-2 rounded-xl font-bold transition flex items-center gap-2"><i class="fa-solid fa-file-excel text-slate-800"></i> <strong>Word to Excel</strong></button>
+        <button type="button" onclick="switchTool('merge-pdf')" class="text-left text-slate-900 bg-white hover:bg-slate-100 border border-slate-200 px-3 py-2 rounded-xl font-bold transition flex items-center gap-2"><i class="fa-solid fa-code-merge text-slate-800"></i> <strong>Merger PDF</strong></button>
+        <button type="button" onclick="switchTool('resizer')" class="text-left text-slate-900 bg-white hover:bg-slate-100 border border-slate-200 px-3 py-2 rounded-xl font-bold transition flex items-center gap-2"><i class="fa-solid fa-crop-simple text-slate-800"></i> <strong>Image Resizer</strong></button>
+        <button type="button" onclick="switchTool('url-short')" class="text-left text-slate-900 bg-white hover:bg-slate-100 border border-slate-200 px-3 py-2 rounded-xl font-bold transition flex items-center gap-2"><i class="fa-solid fa-link text-slate-800"></i> <strong>URL Shortener</strong></button>
+        <button type="button" onclick="switchTool('qr-gen')" class="text-left text-slate-900 bg-white hover:bg-slate-100 border border-slate-200 px-3 py-2 rounded-xl font-bold transition flex items-center gap-2"><i class="fa-solid fa-qrcode text-slate-800"></i> <strong>QR Code Generator</strong></button>
+        <button type="button" onclick="switchTool('resize-kb')" class="text-left text-slate-900 bg-white hover:bg-slate-100 border border-slate-200 px-3 py-2 rounded-xl font-bold transition flex items-center gap-2"><i class="fa-solid fa-compress text-slate-800"></i> <strong>10 KB to 950 KB Converter</strong></button>
+        <button type="button" onclick="switchTool('remove-pages')" class="text-left text-slate-900 bg-white hover:bg-slate-100 border border-slate-200 px-3 py-2 rounded-xl font-bold transition flex items-center gap-2"><i class="fa-solid fa-trash-can text-slate-800"></i> <strong>PDF Page Remover</strong></button>
+        <button type="button" onclick="switchTool('add-page-num')" class="text-left text-slate-900 bg-white hover:bg-slate-100 border border-slate-200 px-3 py-2 rounded-xl font-bold transition flex items-center gap-2"><i class="fa-solid fa-list-ol text-slate-800"></i> <strong>Add Page Numbers</strong></button>
+        <button type="button" onclick="switchTool('add-watermark')" class="text-left text-slate-900 bg-white hover:bg-slate-100 border border-slate-200 px-3 py-2 rounded-xl font-bold transition flex items-center gap-2"><i class="fa-solid fa-stamp text-slate-800"></i> <strong>Add Watermark</strong></button>
+        <button type="button" onclick="switchTool('lock-pdf')" class="text-left text-slate-900 bg-white hover:bg-slate-100 border border-slate-200 px-3 py-2 rounded-xl font-bold transition flex items-center gap-2"><i class="fa-solid fa-lock text-slate-800"></i> <strong>Lock PDF</strong></button>
+        <button type="button" onclick="switchTool('bg-remove')" class="text-left text-slate-900 bg-white hover:bg-slate-100 border border-slate-200 px-3 py-2 rounded-xl font-bold transition flex items-center gap-2"><i class="fa-solid fa-wand-magic-sparkles text-slate-800"></i> <strong>Background Remover</strong></button>
+        <button type="button" onclick="switchTool('passport-photo')" class="text-left text-slate-900 bg-white hover:bg-slate-100 border border-slate-200 px-3 py-2 rounded-xl font-bold transition flex items-center gap-2"><i class="fa-solid fa-id-badge text-slate-800"></i> <strong>Passport Photo Maker</strong></button>
     </div>
 
     <!-- Main Workspace Section -->
     <section id="home" class="container mx-auto px-4 py-8 flex-grow grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10">
         
         <!-- Left Hero Details -->
-        <div class="lg:col-span-6 space-y-6 text-center lg:text-left animate-fadeIn">
-            <h1 class="text-3xl md:text-5xl font-extrabold text-slate-900 leading-tight">
-                SIMPLEST WAY <br>TO BUILD TOOLS
+        <div class="lg:col-span-6 space-y-6 text-center lg:text-left">
+            <h1 class="text-3xl md:text-5xl font-black text-slate-900 leading-tight">
+                <strong>SIMPLEST WAY <br>TO BUILD TOOLS</strong>
             </h1>
-            <p class="text-slate-600 text-base md:text-lg leading-relaxed max-w-xl mx-auto lg:mx-0">
-                ToolsPulse provides professional free online utility tools including PDF converters, image resizers, password protection, passport photo makers, and instant file compressors securely in your browser.
+            <p class="text-slate-900 font-bold text-base md:text-lg leading-relaxed max-w-xl mx-auto lg:mx-0">
+                <strong>ToolsPulse provides professional free online utility tools including PDF converters, image resizers, password protection, passport photo makers, and instant file compressors securely in your browser.</strong>
             </p>
             <div class="flex flex-wrap justify-center lg:justify-start gap-4 pt-2">
-                <a href="https://toolspulse.net/#workBox" class="btn-gradient text-white font-bold py-3.5 px-8 rounded-xl shadow-lg transition text-base flex items-center gap-2">
-                    Get Started Now <i class="fa-solid fa-arrow-right"></i>
+                <a href="https://toolspulse.net/#workBox" class="btn-neutral text-white font-bold py-3.5 px-8 rounded-xl shadow transition text-base flex items-center gap-2">
+                    <strong>Get Started Now</strong> <i class="fa-solid fa-arrow-right"></i>
                 </a>
-                <a href="https://toolspulse.net/#tools-section" onclick="openToolsMenu(event)" class="bg-white/90 hover:bg-white border border-indigo-255 text-indigo-900 font-bold py-3.5 px-6 rounded-xl shadow-sm transition text-base">
-                    Explore Tools
+                <a href="https://toolspulse.net/#tools-section" onclick="openToolsMenu(event)" class="bg-white hover:bg-slate-100 border border-slate-300 text-slate-900 font-bold py-3.5 px-6 rounded-xl shadow-sm transition text-base">
+                    <strong>Explore Tools</strong>
                 </a>
             </div>
         </div>
 
         <!-- Right Interactive Dynamic Tool Work Area -->
-        <div id="tools-section" class="lg:col-span-6 animate-fadeIn">
-            <div class="glass-tool-card border border-indigo-200/80 rounded-3xl p-6 md:p-8 flex flex-col items-center justify-between min-h-[460px] relative">
+        <div id="tools-section" class="lg:col-span-6">
+            <div class="clean-tool-card border border-slate-200 rounded-3xl p-6 md:p-8 flex flex-col items-center justify-between min-h-[460px] relative">
                 
-                <h2 id="toolTitle" class="text-xl md:text-2xl font-bold bg-gradient-to-r from-blue-700 via-indigo-700 to-purple-700 bg-clip-text text-transparent border-b-2 border-indigo-400/60 pb-2 mb-4 w-full text-center">
-                    PDF to JPG Converter
+                <h2 id="toolTitle" class="text-xl md:text-2xl font-black text-slate-900 border-b-2 border-slate-300 pb-2 mb-4 w-full text-center">
+                    <strong>PDF to JPG Converter</strong>
                 </h2>
 
-                <div id="workBox" class="w-full flex-grow flex flex-col items-center justify-center p-6 my-2 border-2 border-dashed border-indigo-300 bg-gradient-to-br from-blue-50/70 via-purple-50/50 to-pink-50/60 rounded-2xl text-center">
-                    <div class="w-16 h-16 bg-theme-gradient text-white rounded-full flex items-center justify-center text-2xl shadow-md mb-3">
+                <div id="workBox" class="w-full flex-grow flex flex-col items-center justify-center p-6 my-2 border-2 border-dashed border-slate-300 bg-slate-50 rounded-2xl text-center">
+                    <div class="w-16 h-16 bg-theme-neutral text-white rounded-full flex items-center justify-center text-2xl shadow mb-3">
                         <i id="workBoxIcon" class="fa-solid fa-file-pdf"></i>
                     </div>
                     
-                    <p id="workBoxText" class="text-slate-600 font-medium mb-4">PDF ফাইল নির্বাচন করুন</p>
+                    <p id="workBoxText" class="text-slate-900 font-bold mb-4"><strong>PDF ফাইল নির্বাচন করুন</strong></p>
                     
                     <!-- Dynamic Input Container -->
                     <div id="inputContainer" class="w-full max-w-md">
                         <input type="file" id="fileInput" class="hidden" accept="application/pdf" onchange="handleFileSelect(event)">
-                        <button id="selectBtn" type="button" onclick="document.getElementById('fileInput').click()" class="btn-gradient text-white px-6 py-2.5 rounded-lg text-sm font-semibold transition shadow-md">
-                            Choose File
+                        <button id="selectBtn" type="button" onclick="document.getElementById('fileInput').click()" class="btn-neutral text-white px-6 py-2.5 rounded-lg text-sm font-bold transition shadow">
+                            <strong>Choose File</strong>
                         </button>
                     </div>
 
-                    <div id="statusMessage" class="mt-3 text-xs font-semibold text-blue-600 hidden"></div>
-                    <div id="previewArea" class="mt-4 hidden w-full flex flex-col items-center justify-center text-sm text-slate-700"></div>
+                    <div id="statusMessage" class="mt-3 text-xs font-bold text-slate-900 hidden"></div>
+                    <div id="previewArea" class="mt-4 hidden w-full flex flex-col items-center justify-center text-sm font-bold text-slate-900"></div>
                     <div id="qrContainer" class="mt-4 flex flex-col items-center gap-3"></div>
                 </div>
 
                 <!-- Action Button -->
-                <button id="mainActionBtn" type="button" onclick="processCurrentTool()" class="w-full btn-vibrant text-white font-bold py-3.5 px-6 rounded-xl shadow-lg transition text-base md:text-lg flex items-center justify-center gap-2 mt-4">
-                    <i class="fa-solid fa-download"></i> Convert & Download JPG
+                <button id="mainActionBtn" type="button" onclick="processCurrentTool()" class="w-full btn-neutral text-white font-bold py-3.5 px-6 rounded-xl shadow transition text-base md:text-lg flex items-center justify-center gap-2 mt-4">
+                    <i class="fa-solid fa-download"></i> <strong>Convert & Download JPG</strong>
                 </button>
 
             </div>
@@ -277,65 +243,65 @@
 
     <!-- Kora AI Agent Updates & Sales Section -->
     <section id="kora-section" class="container mx-auto px-4 mt-10 relative z-10">
-        <div class="kora-panel-bg text-white border border-purple-400/30 shadow-2xl rounded-3xl p-6 md:p-8">
-            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-white/15 pb-5 mb-6">
+        <div class="kora-panel-bg text-white border border-slate-700 shadow-xl rounded-3xl p-6 md:p-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-slate-700 pb-5 mb-6">
                 <div>
-                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-fuchsia-500/25 text-fuchsia-200 border border-fuchsia-300/30 mb-2">
-                        <i class="fa-solid fa-robot"></i> Kora AI Agent Hub
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-slate-800 text-white border border-slate-600 mb-2">
+                        <i class="fa-solid fa-robot"></i> <strong>Kora AI Agent Hub</strong>
                     </span>
-                    <h2 class="text-2xl font-extrabold text-white">Kora — এআই এজেন্ট মেসেজ ও আপডেট</h2>
-                    <p class="text-sm text-purple-100/85 mt-1">
-                        অনলাইনে বিক্রির জন্য তৈরি আমাদের এআই এজেন্টের ফিচার, ডেমো, অফার ও আপডেট মেসেজ—লেখা ও ছবি দিয়ে সরাসরি পোস্ট করুন।
+                    <h2 class="text-2xl font-black text-white"><strong>Kora — এআই এজেন্ট মেসেজ ও আপডেট</strong></h2>
+                    <p class="text-sm font-bold text-slate-200 mt-1">
+                        <strong>অনলাইনে বিক্রির জন্য তৈরি আমাদের এআই এজেন্টের ফিচার, ডেমো, অফার ও আপডেট মেসেজ—লেখা ও ছবি দিয়ে সরাসরি পোস্ট করুন।</strong>
                     </p>
                 </div>
-                <button type="button" onclick="toggleKoraComposer(true)" class="bg-gradient-to-r from-pink-500 via-fuchsia-500 to-amber-400 hover:opacity-95 text-slate-955 font-extrabold px-5 py-2.5 rounded-xl shadow-lg transition text-sm flex items-center justify-center gap-2 shrink-0">
-                    <i class="fa-solid fa-plus-circle"></i> নতুন পোস্ট লিখুন
+                <button type="button" onclick="toggleKoraComposer(true)" class="bg-white hover:bg-slate-200 text-slate-900 font-extrabold px-5 py-2.5 rounded-xl shadow transition text-sm flex items-center justify-center gap-2 shrink-0">
+                    <i class="fa-solid fa-plus-circle"></i> <strong>নতুন পোস্ট লিখুন</strong>
                 </button>
             </div>
 
             <!-- Kora Composer Box -->
-            <div id="koraComposerBox" class="bg-white/10 backdrop-blur-md border border-purple-300/25 rounded-2xl p-5 mb-8">
-                <h3 class="text-base font-bold text-pink-200 mb-3 flex items-center gap-2">
-                    <i class="fa-solid fa-pen-to-square"></i> Kora পোস্ট তৈরি করুন (লেখা + ছবি)
+            <div id="koraComposerBox" class="bg-slate-800 border border-slate-700 rounded-2xl p-5 mb-8">
+                <h3 class="text-base font-bold text-white mb-3 flex items-center gap-2">
+                    <i class="fa-solid fa-pen-to-square"></i> <strong>Kora পোস্ট তৈরি করুন (লেখা + ছবি)</strong>
                 </h3>
                 <form id="koraPostForm" onsubmit="addKoraPost(event)" class="space-y-4">
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
                         <div class="md:col-span-2">
-                            <label for="koraTitle" class="block text-xs font-bold text-purple-100 mb-1">শিরোনাম / আপডেট বিষয়</label>
-                            <input type="text" id="koraTitle" required placeholder="যেমন: Kora AI Agent v2.0 এখন লাইভ — অটো রিপ্লাই ও সেলস ফ্লো" class="w-full px-3.5 py-2 bg-slate-950/75 text-white placeholder-slate-400 border border-purple-300/30 rounded-xl text-sm focus:ring-2 focus:ring-pink-400 outline-none">
+                            <label for="koraTitle" class="block text-xs font-bold text-slate-200 mb-1"><strong>শিরোনাম / আপডেট বিষয়</strong></label>
+                            <input type="text" id="koraTitle" required placeholder="যেমন: Kora AI Agent v2.0 এখন লাইভ — অটো রিপ্লাই ও সেলস ফ্লো" class="w-full px-3.5 py-2 bg-slate-900 text-white font-bold placeholder-slate-400 border border-slate-600 rounded-xl text-sm focus:ring-2 focus:ring-white outline-none">
                         </div>
                         <div>
-                            <label for="koraPriceTag" class="block text-xs font-bold text-purple-100 mb-1">প্যাকেজ / অফার ট্যাগ (ঐচ্ছিক)</label>
-                            <input type="text" id="koraPriceTag" placeholder="যেমন: Pro License Available" class="w-full px-3.5 py-2 bg-slate-950/75 text-white placeholder-slate-400 border border-purple-300/30 rounded-xl text-sm focus:ring-2 focus:ring-pink-400 outline-none">
+                            <label for="koraPriceTag" class="block text-xs font-bold text-slate-200 mb-1"><strong>প্যাকেজ / অফার ট্যাগ (ঐচ্ছিক)</strong></label>
+                            <input type="text" id="koraPriceTag" placeholder="যেমন: Pro License Available" class="w-full px-3.5 py-2 bg-slate-900 text-white font-bold placeholder-slate-400 border border-slate-600 rounded-xl text-sm focus:ring-2 focus:ring-white outline-none">
                         </div>
                     </div>
 
                     <div>
-                        <label for="koraMessage" class="block text-xs font-bold text-purple-100 mb-1">বিস্তারিত মেসেজ / আপডেট</label>
-                        <textarea id="koraMessage" rows="3" required placeholder="এআই এজেন্টের নতুন ফিচার, ব্যবহারের নিয়ম বা বিক্রির আপডেট লিখুন..." class="w-full px-3.5 py-2 bg-slate-950/75 text-white placeholder-slate-400 border border-purple-300/30 rounded-xl text-sm focus:ring-2 focus:ring-pink-400 outline-none"></textarea>
+                        <label for="koraMessage" class="block text-xs font-bold text-slate-200 mb-1"><strong>বিস্তারিত মেসেজ / আপডেট</strong></label>
+                        <textarea id="koraMessage" rows="3" required placeholder="এআই এজেন্টের নতুন ফিচার, ব্যবহারের নিয়ম বা বিক্রির আপডেট লিখুন..." class="w-full px-3.5 py-2 bg-slate-900 text-white font-bold placeholder-slate-400 border border-slate-600 rounded-xl text-sm focus:ring-2 focus:ring-white outline-none"></textarea>
                     </div>
 
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div class="flex items-center gap-3">
-                            <label class="cursor-pointer bg-white/15 hover:bg-white/25 border border-purple-300/30 text-white text-xs font-bold px-4 py-2 rounded-xl inline-flex items-center gap-2 shadow-sm">
-                                <i class="fa-solid fa-image text-pink-300"></i> ছবি নির্বাচন করুন
+                            <label class="cursor-pointer bg-slate-900 hover:bg-slate-700 border border-slate-600 text-white text-xs font-bold px-4 py-2 rounded-xl inline-flex items-center gap-2 shadow-sm">
+                                <i class="fa-solid fa-image text-slate-200"></i> <strong>ছবি নির্বাচন করুন</strong>
                                 <input type="file" id="koraImageInput" accept="image/*" class="hidden" onchange="previewKoraImage(event)">
                             </label>
-                            <span id="koraImageName" class="text-xs text-purple-200/80">কোনো ছবি যুক্ত করা হয়নি</span>
+                            <span id="koraImageName" class="text-xs font-bold text-slate-200"><strong>কোনো ছবি যুক্ত করা হয়নি</strong></span>
                         </div>
 
                         <div class="flex items-center gap-2">
-                            <button type="button" onclick="toggleKoraComposer(false)" class="px-4 py-2 rounded-xl border border-white/20 bg-white/10 text-purple-100 text-xs font-bold hover:bg-white/20">
-                                লুকান
+                            <button type="button" onclick="toggleKoraComposer(false)" class="px-4 py-2 rounded-xl border border-slate-600 bg-slate-900 text-white text-xs font-bold hover:bg-slate-700">
+                                <strong>লুকান</strong>
                             </button>
-                            <button type="submit" class="px-5 py-2 rounded-xl bg-gradient-to-r from-pink-500 to-amber-400 hover:opacity-95 text-slate-950 text-xs font-extrabold shadow-md flex items-center gap-1.5">
-                                <i class="fa-solid fa-paper-plane"></i> পোস্ট পাবলিশ করুন
+                            <button type="submit" class="px-5 py-2 rounded-xl bg-white hover:bg-slate-200 text-slate-900 text-xs font-extrabold shadow flex items-center gap-1.5">
+                                <i class="fa-solid fa-paper-plane"></i> <strong>পোস্ট পাবলিশ করুন</strong>
                             </button>
                         </div>
                     </div>
 
                     <div id="koraImagePreviewWrap" class="hidden pt-2">
-                        <img id="koraImagePreview" src="" alt="Kora post preview" class="max-h-48 rounded-xl border border-purple-300/40 object-contain bg-slate-950 p-1">
+                        <img id="koraImagePreview" src="" alt="Kora post preview" class="max-h-48 rounded-xl border border-slate-600 object-contain bg-slate-950 p-1">
                     </div>
                 </form>
             </div>
@@ -346,19 +312,19 @@
     </section>
 
     <!-- SEO & Info Section -->
-    <section class="bg-gradient-to-r from-blue-50/90 via-purple-50/90 to-pink-50/90 border-t border-indigo-100 mt-12 py-10 relative z-10 animate-fadeIn">
+    <section class="bg-white border-t border-slate-200 mt-12 py-10 relative z-10">
         <div class="container mx-auto px-4 max-w-4xl text-center">
-            <h2 class="text-2xl font-bold bg-gradient-to-r from-blue-700 via-purple-700 to-pink-600 bg-clip-text text-transparent mb-4">ToolsPulse - ফ্রি অনলাইন ফাইল কনভার্টার ও ইউটিলিটি টুলস</h2>
-            <p class="text-slate-600 text-sm leading-relaxed mb-6">
-                ToolsPulse হল একটি সম্পূর্ণ ফ্রি অনলাইন প্ল্যাটফর্ম যেখানে আপনি কোনো ঝামেলা ছাড়াই PDF, Image, Word এবং Excel ফাইল রূপান্তর, কমপ্রেস, পাসওয়ার্ড প্রটেক্ট, ওয়াটারমার্ক এবং পাসপোর্ট ফটো তৈরি করতে পারবেন। সম্পূর্ণ সুরক্ষিত এবং দ্রুত ক্লায়েন্ট-সাইড প্রসেসিং।
+            <h2 class="text-2xl font-black text-slate-900 mb-4"><strong>ToolsPulse - ফ্রি অনলাইন ফাইল কনভার্টার ও ইউটিলিটি টুলস</strong></h2>
+            <p class="text-slate-900 font-bold text-sm leading-relaxed mb-6">
+                <strong>ToolsPulse হল একটি সম্পূর্ণ ফ্রি অনলাইন প্ল্যাটফর্ম যেখানে আপনি কোনো ঝামেলা ছাড়াই PDF, Image, Word এবং Excel ফাইল রূপান্তর, কমপ্রেস, পাসওয়ার্ড প্রটেক্ট, ওয়াটারমার্ক এবং পাসপোর্ট ফটো তৈরি করতে পারবেন। সম্পূর্ণ সুরক্ষিত এবং দ্রুত ক্লায়েন্ট-সাইড প্রসেসিং।</strong>
             </p>
         </div>
     </section>
 
     <!-- Footer -->
-    <footer class="bg-gradient-to-r from-slate-955 via-indigo-955 to-slate-955 text-slate-300 py-6 text-center text-xs border-t border-indigo-900/60 relative z-10">
+    <footer class="bg-slate-900 text-white py-6 text-center text-xs font-bold border-t border-slate-800 relative z-10">
         <div class="container mx-auto px-4">
-            <p>&copy; 2026 ToolsPulse. All rights reserved.</p>
+            <p><strong>&copy; 2026 ToolsPulse. All rights reserved.</strong></p>
         </div>
     </footer>
 
@@ -412,12 +378,12 @@
 
             if (!file) {
                 koraDraftImageData = '';
-                nameEl.innerText = 'কোনো ছবি যুক্ত করা হয়নি';
+                nameEl.innerHTML = '<strong>কোনো ছবি যুক্ত করা হয়নি</strong>';
                 wrapEl.classList.add('hidden');
                 return;
             }
 
-            nameEl.innerText = file.name;
+            nameEl.innerHTML = `<strong>${escapeHtml(file.name)}</strong>`;
             const reader = new FileReader();
             reader.onload = function (e) {
                 koraDraftImageData = e.target.result;
@@ -430,7 +396,7 @@
         const defaultKoraPosts = [
             {
                 id: 'kora-welcome-1',
-                title: 'Kora AI Agent — スマート ワークフロー & セールス アシスタント',
+                title: 'Kora AI Agent — স্মার্ট অটোমেশন ও সেলস অ্যাসিস্ট্যান্ট',
                 badge: 'AI Agent Ready',
                 message: 'আমাদের Kora এআই এজেন্ট এখন অনলাইনে বিক্রির জন্য প্রস্তুত। কাস্টমার সাপোর্ট, লিড হ্যান্ডলিং এবং ওয়ার্কফ্লো অটোমেশনের সব আপডেট এখানে নিয়মিত পোস্ট করা হবে।',
                 image: '',
@@ -465,28 +431,28 @@
             const posts = getKoraPosts();
 
             if (!posts.length) {
-                feed.innerHTML = `<div class="col-span-full text-center py-8 text-sm text-purple-200/80">এখনো কোনো Kora পোস্ট নেই। উপরে লিখে প্রথম পোস্টটি যুক্ত করুন।</div>`;
+                feed.innerHTML = `<div class="col-span-full text-center py-8 text-sm font-bold text-slate-200"><strong>এখনো কোনো Kora পোস্ট নেই। উপরে লিখে প্রথম পোস্টটি যুক্ত করুন।</strong></div>`;
                 return;
             }
 
             feed.innerHTML = posts.map(post => `
-                <article class="bg-white/10 backdrop-blur-md border border-purple-300/25 rounded-2xl p-4 flex flex-col justify-between shadow-md hover:border-pink-400/50 transition text-white">
+                <article class="bg-slate-800 border border-slate-700 rounded-2xl p-4 flex flex-col justify-between shadow hover:border-slate-500 transition text-white">
                     <div>
                         <div class="flex items-center justify-between gap-2 mb-2">
-                            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-gradient-to-r from-pink-500/30 to-amber-400/30 text-pink-200 border border-pink-300/30">
-                                ${escapeHtml(post.badge || 'Kora Update')}
+                            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-900 text-white border border-slate-600">
+                                <strong>${escapeHtml(post.badge || 'Kora Update')}</strong>
                             </span>
-                            <button type="button" onclick="deleteKoraPost('${post.id}')" title="মুছে ফেলুন" class="text-purple-200/70 hover:text-rose-400 text-xs">
+                            <button type="button" onclick="deleteKoraPost('${post.id}')" title="মুছে ফেলুন" class="text-slate-300 hover:text-white text-xs font-bold">
                                 <i class="fa-solid fa-trash"></i>
                             </button>
                         </div>
-                        ${post.image ? `<img src="${post.image}" alt="${escapeHtml(post.title)}" class="w-full h-40 object-cover rounded-xl mb-3 border border-purple-300/25 bg-slate-950">` : ''}
-                        <h4 class="font-bold text-white text-base mb-1.5">${escapeHtml(post.title)}</h4>
-                        <p class="text-xs text-purple-100/85 leading-relaxed whitespace-pre-line">${escapeHtml(post.message)}</p>
+                        ${post.image ? `<img src="${post.image}" alt="${escapeHtml(post.title)}" class="w-full h-40 object-cover rounded-xl mb-3 border border-slate-600 bg-slate-950">` : ''}
+                        <h4 class="font-extrabold text-white text-base mb-1.5"><strong>${escapeHtml(post.title)}</strong></h4>
+                        <p class="text-xs font-bold text-slate-200 leading-relaxed whitespace-pre-line"><strong>${escapeHtml(post.message)}</strong></p>
                     </div>
-                    <div class="mt-4 pt-2.5 border-t border-white/15 text-[11px] text-purple-200/70 flex items-center justify-between">
-                        <span><i class="fa-solid fa-robot text-pink-300 mr-1"></i> Kora Agent</span>
-                        <span>${escapeHtml(post.date)}</span>
+                    <div class="mt-4 pt-2.5 border-t border-slate-700 text-[11px] font-bold text-slate-300 flex items-center justify-between">
+                        <span><i class="fa-solid fa-robot text-white mr-1"></i> <strong>Kora Agent</strong></span>
+                        <span><strong>${escapeHtml(post.date)}</strong></span>
                     </div>
                 </article>
             `).join('');
@@ -516,7 +482,7 @@
 
             document.getElementById('koraPostForm').reset();
             koraDraftImageData = '';
-            document.getElementById('koraImageName').innerText = 'কোনো ছবি যুক্ত করা হয়নি';
+            document.getElementById('koraImageName').innerHTML = '<strong>কোনো ছবি যুক্ত করা হয়নি</strong>';
             document.getElementById('koraImagePreviewWrap').classList.add('hidden');
             document.getElementById('koraImagePreview').src = '';
         }
@@ -621,182 +587,183 @@
             qrContainer.innerHTML = '';
 
             if (toolKey === 'url-short') {
-                titleEl.innerText = "URL Shortener";
+                titleEl.innerHTML = "<strong>URL Shortener</strong>";
                 iconEl.className = "fa-solid fa-link";
-                textEl.innerText = "আপনার দীর্ঘ লিঙ্কটি নিচে লিখুন";
-                inputContainer.innerHTML = `<input type="url" id="textInput" placeholder="https://example.com/long-url" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 text-sm">`;
-                actionBtn.innerHTML = `<i class="fa-solid fa-link"></i> Shorten URL`;
+                textEl.innerHTML = "<strong>আপনার দীর্ঘ লিঙ্কটি নিচে লিখুন</strong>";
+                inputContainer.innerHTML = `<input type="url" id="textInput" placeholder="https://example.com/long-url" class="w-full px-4 py-2 border border-slate-300 bg-white text-slate-900 font-bold rounded-lg focus:ring-2 focus:ring-slate-900 text-sm">`;
+                actionBtn.innerHTML = `<i class="fa-solid fa-link"></i> <strong>Shorten URL</strong>`;
             } else if (toolKey === 'qr-gen') {
-                titleEl.innerText = "QR Code Generator";
+                titleEl.innerHTML = "<strong>QR Code Generator</strong>";
                 iconEl.className = "fa-solid fa-qrcode";
-                textEl.innerText = "টেক্সট বা লিঙ্ক দিয়ে QR Code তৈরি করুন";
-                inputContainer.innerHTML = `<input type="text" id="textInput" placeholder="আপনার লিঙ্ক বা লেখা লিখুন..." class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 text-sm">`;
-                actionBtn.innerHTML = `<i class="fa-solid fa-qrcode"></i> Generate QR Code`;
+                textEl.innerHTML = "<strong>টেক্সট বা লিঙ্ক দিয়ে QR Code তৈরি করুন</strong>";
+                inputContainer.innerHTML = `<input type="text" id="textInput" placeholder="আপনার লিঙ্ক বা লেখা লিখুন..." class="w-full px-4 py-2 border border-slate-300 bg-white text-slate-900 font-bold rounded-lg focus:ring-2 focus:ring-slate-900 text-sm">`;
+                actionBtn.innerHTML = `<i class="fa-solid fa-qrcode"></i> <strong>Generate QR Code</strong>`;
             } else if (toolKey === 'resizer') {
-                titleEl.innerText = "Image Resizer";
+                titleEl.innerHTML = "<strong>Image Resizer</strong>";
                 iconEl.className = "fa-solid fa-crop-simple";
-                textEl.innerText = "ছবি রিসাইজ করার অপশন সিলেক্ট করুন";
+                textEl.innerHTML = "<strong>ছবি রিসাইজ করার অপশন সিলেক্ট করুন</strong>";
                 inputContainer.innerHTML = `
                     <div class="space-y-3">
                         <div class="flex justify-center gap-2 mb-2">
-                            <button type="button" onclick="toggleResizerMode('preset')" class="px-3 py-1 bg-blue-600 text-white rounded text-xs font-bold">300x300 Default</button>
-                            <button type="button" onclick="toggleResizerMode('custom')" class="px-3 py-1 bg-slate-600 text-white rounded text-xs font-bold">Custom Resize</button>
+                            <button type="button" onclick="toggleResizerMode('preset')" class="px-3 py-1 bg-slate-900 text-white rounded text-xs font-bold"><strong>300x300 Default</strong></button>
+                            <button type="button" onclick="toggleResizerMode('custom')" class="px-3 py-1 bg-slate-700 text-white rounded text-xs font-bold"><strong>Custom Resize</strong></button>
                         </div>
-                        <div id="resizerPresetBox" class="text-xs font-semibold text-slate-500">
-                            বাই-ডিফল্ট ৩০০x৩০০ পিক্সেল রিসাইজ হবে।
+                        <div id="resizerPresetBox" class="text-xs font-bold text-slate-900">
+                            <strong>বাই-ডিফল্ট ৩০০x৩০০ পিক্সেল রিসাইজ হবে।</strong>
                         </div>
                         <div id="resizerCustomBox" class="hidden grid grid-cols-2 gap-2 text-left">
                             <div>
-                                <label class="text-[11px] font-bold text-slate-600">Width (px):</label>
-                                <input type="number" id="customWidth" placeholder="e.g. 600" class="w-full px-2 py-1 border rounded text-xs">
+                                <label class="text-[11px] font-bold text-slate-900"><strong>Width (px):</strong></label>
+                                <input type="number" id="customWidth" placeholder="e.g. 600" class="w-full px-2 py-1 border border-slate-300 bg-white text-slate-900 font-bold rounded text-xs">
                             </div>
                             <div>
-                                <label class="text-[11px] font-bold text-slate-600">Height (px):</label>
-                                <input type="number" id="customHeight" placeholder="e.g. 400" class="w-full px-2 py-1 border rounded text-xs">
+                                <label class="text-[11px] font-bold text-slate-900"><strong>Height (px):</strong></label>
+                                <input type="number" id="customHeight" placeholder="e.g. 400" class="w-full px-2 py-1 border border-slate-300 bg-white text-slate-900 font-bold rounded text-xs">
                             </div>
                         </div>
                         <input type="file" id="fileInput" class="hidden" accept="image/*" onchange="handleFileSelect(event)">
-                        <button type="button" onclick="document.getElementById('fileInput').click()" class="w-full bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-semibold">Choose Image</button>
+                        <button type="button" onclick="document.getElementById('fileInput').click()" class="w-full btn-neutral text-white px-4 py-2 rounded-lg text-sm font-bold"><strong>Choose Image</strong></button>
                     </div>
                 `;
-                actionBtn.innerHTML = `<i class="fa-solid fa-download"></i> Resize & Download`;
+                actionBtn.innerHTML = `<i class="fa-solid fa-download"></i> <strong>Resize & Download</strong>`;
             } else if (toolKey === 'remove-pages') {
-                titleEl.innerText = "PDF Page Remover";
+                titleEl.innerHTML = "<strong>PDF Page Remover</strong>";
                 iconEl.className = "fa-solid fa-trash-can";
-                textEl.innerText = "PDF ফাইল আপলোড করুন, পেজগুলোতে ক্রস (X) এ ক্লিক করে পেজ বাদ দিন";
+                textEl.innerHTML = "<strong>PDF ফাইল আপলোড করুন, পেজগুলোতে ক্রস (X) এ ক্লিক করে পেজ বাদ দিন</strong>";
                 inputContainer.innerHTML = `
                     <div class="space-y-2">
                         <input type="file" id="fileInput" class="hidden" accept="application/pdf" onchange="handlePDFPreviewForRemoval(event)">
-                        <button type="button" onclick="document.getElementById('fileInput').click()" class="w-full bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-semibold">Choose PDF File</button>
+                        <button type="button" onclick="document.getElementById('fileInput').click()" class="w-full btn-neutral text-white px-4 py-2 rounded-lg text-sm font-bold"><strong>Choose PDF File</strong></button>
                     </div>
                 `;
-                actionBtn.innerHTML = `<i class="fa-solid fa-trash-can"></i> Remove Selected Pages & Download`;
+                actionBtn.innerHTML = `<i class="fa-solid fa-trash-can"></i> <strong>Remove Selected Pages & Download</strong>`;
             } else if (toolKey === 'add-page-num') {
-                titleEl.innerText = "Add Page Numbers to PDF";
+                titleEl.innerHTML = "<strong>Add Page Numbers to PDF</strong>";
                 iconEl.className = "fa-solid fa-list-ol";
-                textEl.innerText = "PDF নির্বাচন করুন, সব পেজে স্বয়ংক্রিয় পেজ নম্বর যুক্ত হবে";
+                textEl.innerHTML = "<strong>PDF নির্বাচন করুন, সব পেজে স্বয়ংক্রিয় পেজ নম্বর যুক্ত হবে</strong>";
                 inputContainer.innerHTML = `
                     <input type="file" id="fileInput" class="hidden" accept="application/pdf" onchange="handleFileSelect(event)">
-                    <button type="button" onclick="document.getElementById('fileInput').click()" class="w-full bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-semibold">Choose PDF File</button>
+                    <button type="button" onclick="document.getElementById('fileInput').click()" class="w-full btn-neutral text-white px-4 py-2 rounded-lg text-sm font-bold"><strong>Choose PDF File</strong></button>
                 `;
-                actionBtn.innerHTML = `<i class="fa-solid fa-list-ol"></i> Add Numbers & Download`;
+                actionBtn.innerHTML = `<i class="fa-solid fa-list-ol"></i> <strong>Add Numbers & Download</strong>`;
             } else if (toolKey === 'add-watermark') {
-                titleEl.innerText = "Add Watermark to PDF";
+                titleEl.innerHTML = "<strong>Add Watermark to PDF</strong>";
                 iconEl.className = "fa-solid fa-stamp";
-                textEl.innerText = "PDF ফাইল এবং ব্র্যান্ড নাম ইনপুট দিন";
+                textEl.innerHTML = "<strong>PDF ফাইল এবং ব্র্যান্ড নাম ইনপুট দিন</strong>";
                 inputContainer.innerHTML = `
                     <div class="space-y-2">
                         <input type="file" id="fileInput" class="hidden" accept="application/pdf" onchange="handleFileSelect(event)">
-                        <button type="button" onclick="document.getElementById('fileInput').click()" class="w-full bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-semibold">Choose PDF File</button>
-                        <input type="text" id="watermarkText" placeholder="Your Brand Name" class="w-full px-3 py-1.5 border rounded-lg text-xs font-semibold">
+                        <button type="button" onclick="document.getElementById('fileInput').click()" class="w-full btn-neutral text-white px-4 py-2 rounded-lg text-sm font-bold"><strong>Choose PDF File</strong></button>
+                        <input type="text" id="watermarkText" placeholder="Your Brand Name" class="w-full px-3 py-1.5 border border-slate-300 bg-white text-slate-900 rounded-lg text-xs font-bold">
                     </div>
                 `;
-                actionBtn.innerHTML = `<i class="fa-solid fa-stamp"></i> Apply Watermark & Download`;
+                actionBtn.innerHTML = `<i class="fa-solid fa-stamp"></i> <strong>Apply Watermark & Download</strong>`;
             } else if (toolKey === 'lock-pdf') {
-                titleEl.innerText = "Lock PDF (Password Protect)";
+                titleEl.innerHTML = "<strong>Lock PDF (Password Protect)</strong>";
                 iconEl.className = "fa-solid fa-lock";
-                textEl.innerText = "PDF সিলেক্ট করুন এবং সুরক্ষিত পাসওয়ার্ড দিন";
+                textEl.innerHTML = "<strong>PDF সিলেক্ট করুন এবং সুরক্ষিত পাসওয়ার্ড দিন</strong>";
                 inputContainer.innerHTML = `
                     <div class="space-y-2">
                         <input type="file" id="fileInput" class="hidden" accept="application/pdf" onchange="handleFileSelect(event)">
-                        <button type="button" onclick="document.getElementById('fileInput').click()" class="w-full bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-semibold">Choose PDF File</button>
-                        <input type="password" id="pdfPassword" placeholder="Enter Password (e.g. Pass123!)" class="w-full px-3 py-1.5 border rounded-lg text-xs font-semibold">
+                        <button type="button" onclick="document.getElementById('fileInput').click()" class="w-full btn-neutral text-white px-4 py-2 rounded-lg text-sm font-bold"><strong>Choose PDF File</strong></button>
+                        <input type="password" id="pdfPassword" placeholder="Enter Password (e.g. Pass123!)" class="w-full px-3 py-1.5 border border-slate-300 bg-white text-slate-900 rounded-lg text-xs font-bold">
                     </div>
                 `;
-                actionBtn.innerHTML = `<i class="fa-solid fa-lock"></i> Lock & Download PDF`;
+                actionBtn.innerHTML = `<i class="fa-solid fa-lock"></i> <strong>Lock & Download PDF</strong>`;
             } else if (toolKey === 'bg-remove') {
-                titleEl.innerText = "Background Remover";
+                titleEl.innerHTML = "<strong>Background Remover</strong>";
                 iconEl.className = "fa-solid fa-wand-magic-sparkles";
-                textEl.innerText = "ছবি নির্বাচন করুন (নিখুঁত প্রান্ত সহ ব্যাকগ্রাউন্ড রিমুভ হবে)";
+                textEl.innerHTML = "<strong>ছবি নির্বাচন করুন (নিখুঁত প্রান্ত সহ ব্যাকগ্রাউন্ড রিমুভ হবে)</strong>";
                 inputContainer.innerHTML = `
                     <input type="file" id="fileInput" class="hidden" accept="image/*" onchange="handleFileSelect(event)">
-                    <button type="button" onclick="document.getElementById('fileInput').click()" class="w-full bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-semibold">Choose Image</button>
+                    <button type="button" onclick="document.getElementById('fileInput').click()" class="w-full btn-neutral text-white px-4 py-2 rounded-lg text-sm font-bold"><strong>Choose Image</strong></button>
                 `;
-                actionBtn.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles"></i> Remove BG & Download`;
+                actionBtn.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles"></i> <strong>Remove BG & Download</strong>`;
             } else if (toolKey === 'passport-photo') {
-                titleEl.innerText = "Passport Size Photo Maker";
+                titleEl.innerHTML = "<strong>Passport Size Photo Maker</strong>";
                 iconEl.className = "fa-solid fa-id-badge";
-                textEl.innerText = "ছবি সিলেক্ট করে ব্যাকগ্রাউন্ড কালার নির্বাচন করুন";
+                textEl.innerHTML = "<strong>ছবি সিলেক্ট করে ব্যাকগ্রাউন্ড কালার নির্বাচন করুন</strong>";
                 inputContainer.innerHTML = `
                     <div class="space-y-2">
                         <input type="file" id="fileInput" class="hidden" accept="image/*" onchange="handleFileSelect(event)">
-                        <button type="button" onclick="document.getElementById('fileInput').click()" class="w-full bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-semibold">Choose Image</button>
-                        <div class="flex items-center justify-between bg-white p-2 border rounded-lg">
-                            <label class="text-xs font-semibold text-slate-600">Background Color:</label>
+                        <button type="button" onclick="document.getElementById('fileInput').click()" class="w-full btn-neutral text-white px-4 py-2 rounded-lg text-sm font-bold"><strong>Choose Image</strong></button>
+                        <div class="flex items-center justify-between bg-white p-2 border border-slate-300 rounded-lg">
+                            <label class="text-xs font-bold text-slate-900"><strong>Background Color:</strong></label>
                             <input type="color" id="passportBgColor" value="#ffffff" class="w-8 h-8 rounded border-none cursor-pointer">
                         </div>
                     </div>
                 `;
-                actionBtn.innerHTML = `<i class="fa-solid fa-id-badge"></i> Make Passport Photo`;
+                actionBtn.innerHTML = `<i class="fa-solid fa-id-badge"></i> <strong>Make Passport Photo</strong>`;
             } else if (toolKey === 'resize-kb') {
-                titleEl.innerText = "10 KB to 950 KB Converter";
+                titleEl.innerHTML = "<strong>10 KB to 950 KB Converter</strong>";
                 iconEl.className = "fa-solid fa-compress";
-                textEl.innerText = "আপনার PDF বা ছবি নির্বাচন করুন";
+                textEl.innerHTML = "<strong>আপনার PDF বা ছবি নির্বাচন করুন</strong>";
                 inputContainer.innerHTML = `
                     <div class="w-full space-y-3">
-                        <div class="bg-white p-3 rounded-lg border border-slate-200 text-left">
+                        <div class="bg-white p-3 rounded-lg border border-slate-300 text-left">
                             <div class="flex justify-between items-center mb-1">
-                                <label class="text-xs font-semibold text-slate-600">টার্গেট সাইজ:</label>
-                                <span id="sliderVal" class="text-xs font-bold text-blue-600">100 KB</span>
+                                <label class="text-xs font-bold text-slate-900"><strong>টার্গেট সাইজ:</strong></label>
+                                <span id="sliderVal" class="text-xs font-black text-slate-900">100 KB</span>
                             </div>
-                            <input type="range" id="kbSlider" min="10" max="950" value="100" class="w-full accent-blue-600" oninput="document.getElementById('sliderVal').innerText = this.value + ' KB'">
+                            <input type="range" id="kbSlider" min="10" max="950" value="100" class="w-full accent-slate-900" oninput="document.getElementById('sliderVal').innerText = this.value + ' KB'">
                         </div>
                         <input type="file" id="fileInput" class="hidden" multiple accept="application/pdf, image/*" onchange="handleFileSelect(event)">
-                        <button type="button" onclick="document.getElementById('fileInput').click()" class="w-full bg-blue-600 text-white px-6 py-2.5 rounded-lg text-sm font-semibold">Choose Files (Max 10)</button>
+                        <button type="button" onclick="document.getElementById('fileInput').click()" class="w-full btn-neutral text-white px-6 py-2.5 rounded-lg text-sm font-bold"><strong>Choose Files (Max 10)</strong></button>
                     </div>
                 `;
-                actionBtn.innerHTML = `<i class="fa-solid fa-download"></i> Compress & Download`;
+                actionBtn.innerHTML = `<i class="fa-solid fa-download"></i> <strong>Compress & Download</strong>`;
             } else {
                 inputContainer.innerHTML = `
                     <input type="file" id="fileInput" class="hidden" onchange="handleFileSelect(event)">
-                    <button id="selectBtn" type="button" onclick="document.getElementById('fileInput').click()" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2.5 rounded-lg text-sm font-semibold transition shadow-md">
-                        Choose File
+                    <button id="selectBtn" type="button" onclick="document.getElementById('fileInput').click()" class="btn-neutral text-white px-6 py-2.5 rounded-lg text-sm font-bold transition shadow">
+                        <strong>Choose File</strong>
                     </button>
                 `;
                 const fileInput = document.getElementById('fileInput');
 
                 switch(toolKey) {
                     case 'pdf-jpg':
-                        titleEl.innerText = "PDF to JPG Converter";
+                        titleEl.innerHTML = "<strong>PDF to JPG Converter</strong>";
                         iconEl.className = "fa-solid fa-file-pdf";
                         fileInput.setAttribute('accept', 'application/pdf');
-                        actionBtn.innerHTML = `<i class="fa-solid fa-download"></i> Convert & Download JPG`;
+                        actionBtn.innerHTML = `<i class="fa-solid fa-download"></i> <strong>Convert & Download JPG</strong>`;
                         break;
                     case 'jpg-pdf':
-                        titleEl.innerText = "JPG to PDF Converter";
+                        titleEl.innerHTML = "<strong>JPG to PDF Converter</strong>";
                         iconEl.className = "fa-solid fa-file-image";
                         fileInput.setAttribute('accept', 'image/*');
                         fileInput.setAttribute('multiple', 'true');
-                        actionBtn.innerHTML = `<i class="fa-solid fa-download"></i> Convert & Download PDF`;
+                        actionBtn.innerHTML = `<i class="fa-solid fa-download"></i> <strong>Convert & Download PDF</strong>`;
                         break;
                     case 'pdf-word':
-                        titleEl.innerText = "PDF to Word Converter";
+                        titleEl.innerHTML = "<strong>PDF to Word Converter</strong>";
                         iconEl.className = "fa-solid fa-file-word";
                         fileInput.setAttribute('accept', 'application/pdf');
-                        actionBtn.innerHTML = `<i class="fa-solid fa-download"></i> Convert & Download Word`;
+                        actionBtn.innerHTML = `<i class="fa-solid fa-download"></i> <strong>Convert & Download Word</strong>`;
                         break;
                     case 'word-pdf':
-                        titleEl.innerText = "Word to PDF Converter";
+                        titleEl.innerHTML = "<strong>Word to PDF Converter</strong>";
                         iconEl.className = "fa-solid fa-file-lines";
                         fileInput.setAttribute('accept', '.docx');
-                        actionBtn.innerHTML = `<i class="fa-solid fa-download"></i> Convert & Download PDF`;
+                        actionBtn.innerHTML = `<i class="fa-solid fa-download"></i> <strong>Convert & Download PDF</strong>`;
                         break;
                     case 'word-excel':
-                        titleEl.innerText = "Word to Excel Converter";
+                        titleEl.innerHTML = "<strong>Word to Excel Converter</strong>";
                         iconEl.className = "fa-solid fa-file-excel";
                         fileInput.setAttribute('accept', '.docx');
-                        actionBtn.innerHTML = `<i class="fa-solid fa-download"></i> Convert & Download Excel`;
+                        actionBtn.innerHTML = `<i class="fa-solid fa-download"></i> <strong>Convert & Download Excel</strong>`;
                         break;
                     case 'merge-pdf':
-                        titleEl.innerText = "PDF Merger Tool";
+                        titleEl.innerHTML = "<strong>PDF Merger Tool</strong>";
                         iconEl.className = "fa-solid fa-code-merge";
                         fileInput.setAttribute('accept', 'application/pdf');
                         fileInput.setAttribute('multiple', 'true');
-                        actionBtn.innerHTML = `<i class="fa-solid fa-download"></i> Merge & Download PDF`;
+                        actionBtn.innerHTML = `<i class="fa-solid fa-download"></i> <strong>Merge & Download PDF</strong>`;
                         break;
                 }
             }
-            document.getElementById('dropdownMenu').classList.add('hidden');
+            // Keep tools menu visible immediately upon load
+            document.getElementById('dropdownMenu').classList.remove('hidden');
         }
 
         function handleFileSelect(event) {
@@ -806,18 +773,18 @@
 
             previewArea.classList.remove('hidden');
             if (selectedFiles.length > 1) {
-                let listHTML = '<strong>নির্বাচিত ফাইলসমূহ:</strong><ol class="list-decimal text-left pl-5 mt-2 space-y-1">';
+                let listHTML = '<strong>নির্বাচিত ফাইলসমূহ:</strong><ol class="list-decimal text-left pl-5 mt-2 space-y-1 font-bold text-slate-900">';
                 selectedFiles.forEach(f => {
-                    listHTML += `<li>${f.name} <span class="text-xs text-slate-500">(${(f.size / 1024).toFixed(1)} KB)</span></li>`;
+                    listHTML += `<li><strong>${escapeHtml(f.name)}</strong> <span class="text-xs font-bold text-slate-700">(${(f.size / 1024).toFixed(1)} KB)</span></li>`;
                 });
                 listHTML += '</ol>';
                 previewArea.innerHTML = listHTML;
             } else {
                 const file = selectedFiles[0];
                 previewArea.innerHTML = `
-                    <div class="bg-blue-50 border border-blue-200 p-3 rounded-lg text-center">
-                        <p class="font-semibold text-slate-700">ফাইল: ${file.name}</p>
-                        <p class="text-xs text-slate-500 mt-1">সাইজ: <span class="font-bold text-blue-600">${(file.size / 1024).toFixed(1)} KB</span></p>
+                    <div class="bg-white border border-slate-300 p-3 rounded-lg text-center">
+                        <p class="font-bold text-slate-900"><strong>ফাইল: ${escapeHtml(file.name)}</strong></p>
+                        <p class="text-xs font-bold text-slate-800 mt-1"><strong>সাইজ: ${(file.size / 1024).toFixed(1)} KB</strong></p>
                     </div>
                 `;
             }
@@ -831,12 +798,12 @@
 
             const previewArea = document.getElementById('previewArea');
             previewArea.classList.remove('hidden');
-            previewArea.innerHTML = `<p class="text-xs text-blue-600 animate-pulse font-semibold">Generating page thumbnails...</p>`;
+            previewArea.innerHTML = `<p class="text-xs text-slate-900 animate-pulse font-bold"><strong>Generating page thumbnails...</strong></p>`;
 
             try {
                 const arrayBuffer = await file.arrayBuffer();
                 const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-                let containerHtml = `<p class="font-semibold mb-2 text-slate-700">যে পেজগুলো বাদ দিতে চান সেগুলোতে ক্রস (X) এ ক্লিক করুন:</p><div class="grid grid-cols-3 sm:grid-cols-4 gap-3 max-h-60 overflow-y-auto p-2 w-full">`;
+                let containerHtml = `<p class="font-bold mb-2 text-slate-900"><strong>যে পেজগুলো বাদ দিতে চান সেগুলোতে ক্রস (X) এ ক্লিক করুন:</strong></p><div class="grid grid-cols-3 sm:grid-cols-4 gap-3 max-h-60 overflow-y-auto p-2 w-full">`;
 
                 for (let i = 1; i <= pdf.numPages; i++) {
                     const page = await pdf.getPage(i);
@@ -848,10 +815,10 @@
                     const imgUrl = canvas.toDataURL();
 
                     containerHtml += `
-                        <div id="page-card-${i}" class="relative border rounded p-1 bg-white shadow-sm flex flex-col items-center">
+                        <div id="page-card-${i}" class="relative border border-slate-300 rounded p-1 bg-white shadow-sm flex flex-col items-center">
                             <img src="${imgUrl}" class="w-full h-auto object-contain max-h-28">
-                            <span class="text-[10px] font-bold mt-1 text-slate-600">Page ${i}</span>
-                            <button type="button" onclick="toggleRemovePage(${i})" id="remove-btn-${i}" class="absolute top-1 right-1 bg-red-600 hover:bg-red-700 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs shadow">
+                            <span class="text-[10px] font-bold mt-1 text-slate-900"><strong>Page ${i}</strong></span>
+                            <button type="button" onclick="toggleRemovePage(${i})" id="remove-btn-${i}" class="absolute top-1 right-1 bg-slate-900 hover:bg-slate-700 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs shadow font-bold">
                                 <i class="fa-solid fa-xmark"></i>
                             </button>
                         </div>
@@ -861,7 +828,7 @@
                 previewArea.innerHTML = containerHtml;
             } catch (err) {
                 console.error(err);
-                previewArea.innerHTML = `<p class="text-red-500 text-xs">Failed to load PDF pages preview.</p>`;
+                previewArea.innerHTML = `<p class="text-slate-900 text-xs font-bold"><strong>Failed to load PDF pages preview.</strong></p>`;
             }
         }
 
@@ -871,14 +838,14 @@
             
             if (pagesToRemoveList.includes(pageNum)) {
                 pagesToRemoveList = pagesToRemoveList.filter(p => p !== pageNum);
-                btn.className = "absolute top-1 right-1 bg-red-600 hover:bg-red-700 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs shadow";
+                btn.className = "absolute top-1 right-1 bg-slate-900 hover:bg-slate-700 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs shadow font-bold";
                 btn.innerHTML = `<i class="fa-solid fa-xmark"></i>`;
-                card.classList.remove('opacity-40', 'border-red-500', 'border-2');
+                card.classList.remove('opacity-40', 'border-slate-900', 'border-2');
             } else {
                 pagesToRemoveList.push(pageNum);
-                btn.className = "absolute top-1 right-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs shadow";
+                btn.className = "absolute top-1 right-1 bg-slate-700 hover:bg-slate-900 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs shadow font-bold";
                 btn.innerHTML = `<i class="fa-solid fa-check"></i>`;
-                card.classList.add('opacity-40', 'border-red-500', 'border-2');
+                card.classList.add('opacity-40', 'border-slate-900', 'border-2');
             }
         }
 
@@ -1321,7 +1288,7 @@
                 .then(res => res.text())
                 .then(shortUrl => {
                     document.getElementById('previewArea').classList.remove('hidden');
-                    document.getElementById('previewArea').innerHTML = `<a href="${shortUrl}" target="_blank" class="text-blue-700 font-bold underline">${shortUrl}</a>`;
+                    document.getElementById('previewArea').innerHTML = `<a href="${shortUrl}" target="_blank" class="text-slate-900 font-black underline">${escapeHtml(shortUrl)}</a>`;
                 });
         }
 
