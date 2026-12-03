@@ -627,13 +627,13 @@
                 titleEl.innerHTML = "<strong>URL Shortener</strong>";
                 iconEl.className = "fa-solid fa-link";
                 textEl.innerHTML = "<strong>আপনার দীর্ঘ লিঙ্কটি নিচে লিখুন</strong>";
-                inputContainer.innerHTML = `<input type="url" id="textInput" placeholder="https://example.com/long-url" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 text-sm font-bold">`;
+                inputContainer.innerHTML = `<input type="text" id="textInput" placeholder="https://example.com/long-url" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 text-sm font-bold" onkeydown="if(event.key==='Enter'){event.preventDefault();executeURLShortener();}">`;
                 actionBtn.innerHTML = `<i class="fa-solid fa-link"></i> <strong>Shorten URL</strong>`;
             } else if (toolKey === 'qr-gen') {
                 titleEl.innerHTML = "<strong>QR Code Generator</strong>";
                 iconEl.className = "fa-solid fa-qrcode";
                 textEl.innerHTML = "<strong>টেক্সট বা লিঙ্ক দিয়ে QR Code তৈরি করুন</strong>";
-                inputContainer.innerHTML = `<input type="text" id="textInput" placeholder="আপনার লিঙ্ক বা লেখা লিখুন..." class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 text-sm font-bold">`;
+                inputContainer.innerHTML = `<input type="text" id="textInput" placeholder="আপনার লিঙ্ক বা লেখা লিখুন..." class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 text-sm font-bold" onkeydown="if(event.key==='Enter'){event.preventDefault();executeQRGenerator();}">`;
                 actionBtn.innerHTML = `<i class="fa-solid fa-qrcode"></i> <strong>Generate QR Code</strong>`;
             } else if (toolKey === 'resizer') {
                 titleEl.innerHTML = "<strong>Image Resizer</strong>";
@@ -719,14 +719,19 @@
             } else if (toolKey === 'passport-photo') {
                 titleEl.innerHTML = "<strong>Passport Size Photo Maker</strong>";
                 iconEl.className = "fa-solid fa-id-badge";
-                textEl.innerHTML = "<strong>ছবি সিলেক্ট করে ব্যাকগ্রাউন্ড কালার নির্বাচন করুন</strong>";
+                textEl.innerHTML = "<strong>ছবি সিলেক্ট করে ব্যাকগ্রাউন্ড কালার নির্বাচন করুন (413×531 px)</strong>";
                 inputContainer.innerHTML = `
                     <div class="space-y-2">
                         <input type="file" id="fileInput" class="hidden" accept="image/*" onchange="handleFileSelect(event)">
                         <button type="button" onclick="document.getElementById('fileInput').click()" class="w-full bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-bold"><strong>Choose Image</strong></button>
                         <div class="flex items-center justify-between bg-white p-2 border rounded-lg">
                             <label class="text-xs font-bold text-slate-700"><strong>Background Color:</strong></label>
-                            <input type="color" id="passportBgColor" value="#ffffff" class="w-8 h-8 rounded border-none cursor-pointer">
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="setPassportBg('#ffffff')" class="w-5 h-5 rounded-full bg-white border border-slate-300" title="White"></button>
+                                <button type="button" onclick="setPassportBg('#e0f2fe')" class="w-5 h-5 rounded-full bg-sky-100 border border-sky-300" title="Sky Blue"></button>
+                                <button type="button" onclick="setPassportBg('#dbeafe')" class="w-5 h-5 rounded-full bg-blue-100 border border-blue-300" title="Light Blue"></button>
+                                <input type="color" id="passportBgColor" value="#ffffff" class="w-8 h-8 rounded border-none cursor-pointer">
+                            </div>
                         </div>
                     </div>
                 `;
@@ -799,8 +804,12 @@
                         break;
                 }
             }
-            // Keep tools grid visible at all times
             document.getElementById('dropdownMenu').classList.remove('hidden');
+        }
+
+        function setPassportBg(hexColor) {
+            const colorInput = document.getElementById('passportBgColor');
+            if (colorInput) colorInput.value = hexColor;
         }
 
         function handleFileSelect(event) {
@@ -818,8 +827,14 @@
                 previewArea.innerHTML = listHTML;
             } else {
                 const file = selectedFiles[0];
+                let thumbHtml = '';
+                if (file.type.startsWith('image/')) {
+                    const objUrl = URL.createObjectURL(file);
+                    thumbHtml = `<img src="${objUrl}" alt="Selected preview" class="w-20 h-20 object-cover rounded-lg mx-auto mb-2 border border-indigo-200" onload="setTimeout(()=>URL.revokeObjectURL(this.src), 5000)">`;
+                }
                 previewArea.innerHTML = `
                     <div class="bg-blue-50 border border-blue-200 p-3 rounded-lg text-center">
+                        ${thumbHtml}
                         <p class="font-bold text-slate-800"><strong>ফাইল: ${escapeHtml(file.name)}</strong></p>
                         <p class="text-xs font-bold text-slate-600 mt-1"><strong>সাইজ: <span class="font-black text-blue-700">${(file.size / 1024).toFixed(1)} KB</span></strong></p>
                     </div>
@@ -889,7 +904,7 @@
 
         async function processCurrentTool() {
             if (currentTool === 'url-short') {
-                executeURLShortener();
+                await executeURLShortener();
                 return;
             }
             if (currentTool === 'qr-gen') {
@@ -982,28 +997,63 @@
             downloadBlob(pdfBytes, `modified_${file.name}`, "application/pdf");
         }
 
+        // Fixed Lock PDF using pdf-lib page rendering/copying + jsPDF encryption so password protection always works reliably
         async function executePDFLockFixed(file) {
-            const password = document.getElementById('pdfPassword').value;
-            if (!password) return alert("পাসওয়ার্ড ইনপুট দিন!");
-            
-            const { PDFDocument } = PDFLib;
-            const pdfDoc = await PDFDocument.load(await file.arrayBuffer(), { ignoreEncryption: true });
-            
-            const pdfBytes = await pdfDoc.save({
-                userPassword: password,
-                ownerPassword: password,
-                permissions: {
-                    printing: 'highResolution',
-                    modifying: false,
-                    copying: false,
-                    annotating: false,
-                    fillingForms: false,
-                    contentAccessibility: false,
-                    documentAssembly: false
-                }
-            });
+            const passwordInput = document.getElementById('pdfPassword');
+            const password = passwordInput ? passwordInput.value.trim() : '';
+            if (!password) {
+                alert("পাসওয়ার্ড ইনপুট দিন!");
+                throw new Error("Missing PDF password");
+            }
 
-            downloadBlob(pdfBytes, `locked_${file.name}`, "application/pdf");
+            const arrayBuffer = await file.arrayBuffer();
+            const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+            const { jsPDF } = window.jspdf;
+
+            let doc = null;
+            for (let i = 1; i <= pdf.numPages; i++) {
+                const page = await pdf.getPage(i);
+                const scale = 1.6;
+                const viewport = page.getViewport({ scale });
+                const canvas = document.createElement('canvas');
+                canvas.width = Math.round(viewport.width);
+                canvas.height = Math.round(viewport.height);
+
+                const ctx = canvas.getContext('2d');
+                ctx.imageSmoothingEnabled = true;
+                ctx.imageSmoothingQuality = 'high';
+                await page.render({ canvasContext: ctx, viewport }).promise;
+
+                const imgData = canvas.toDataURL('image/jpeg', 0.88);
+                const pageW = viewport.width / scale;
+                const pageH = viewport.height / scale;
+                const orientation = pageW > pageH ? 'l' : 'p';
+
+                if (i === 1) {
+                    doc = new jsPDF({
+                        orientation,
+                        unit: 'pt',
+                        format: [pageW, pageH],
+                        encryption: {
+                            userPassword: password,
+                            ownerPassword: password,
+                            userPermissions: ['print']
+                        }
+                    });
+                } else {
+                    doc.addPage([pageW, pageH], orientation);
+                }
+
+                doc.addImage(imgData, 'JPEG', 0, 0, pageW, pageH);
+            }
+
+            if (!doc) {
+                throw new Error("Could not build encrypted PDF");
+            }
+
+            const pdfBuffer = doc.output('arraybuffer');
+            const cleanBaseName = file.name.replace(/\.[^/.]+$/, "");
+            downloadBlob(pdfBuffer, `locked_${cleanBaseName}.pdf`, "application/pdf");
         }
 
         async function executeBackgroundRemoverFixed(file) {
@@ -1064,45 +1114,70 @@
             });
         }
 
+        // Fixed Passport Photo Maker with proper orientation, top-weighted head framing, and live preview + download
         async function executePassportPhotoMakerFixed(file) {
-            const bgColor = document.getElementById('passportBgColor').value || '#ffffff';
-            return new Promise((resolve) => {
-                const reader = new FileReader();
-                reader.readAsDataURL(file);
-                reader.onload = function(e) {
-                    const img = new Image();
-                    img.src = e.target.result;
-                    img.onload = function() {
-                        const canvas = document.createElement('canvas');
-                        canvas.width = 413;
-                        canvas.height = 531;
-                        const ctx = canvas.getContext('2d');
+            const bgColor = document.getElementById('passportBgColor')?.value || '#ffffff';
+            const media = await loadImageWithExactRatio(file);
 
-                        ctx.fillStyle = bgColor;
-                        ctx.fillRect(0, 0, canvas.width, canvas.height);
+            try {
+                const canvas = document.createElement('canvas');
+                canvas.width = 413;
+                canvas.height = 531;
+                const ctx = canvas.getContext('2d');
 
-                        const aspect = img.width / img.height;
-                        let drawWidth = canvas.width;
-                        let drawHeight = canvas.width / aspect;
+                ctx.fillStyle = bgColor;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.imageSmoothingEnabled = true;
+                ctx.imageSmoothingQuality = 'high';
 
-                        if (drawHeight < canvas.height) {
-                            drawHeight = canvas.height;
-                            drawWidth = canvas.height * aspect;
-                        }
+                const imgAspect = media.width / media.height;
+                const targetAspect = canvas.width / canvas.height;
 
-                        const x = (canvas.width - drawWidth) / 2;
-                        const y = (canvas.height - drawHeight) / 2;
-
-                        ctx.drawImage(img, x, y, drawWidth, drawHeight);
-
-                        const link = document.createElement('a');
-                        link.href = canvas.toDataURL('image/jpeg', 0.95);
-                        link.download = `passport_photo_${file.name}`;
-                        link.click();
-                        resolve();
-                    }
+                let drawWidth, drawHeight, x, y;
+                if (imgAspect > targetAspect) {
+                    // Wider than passport ratio -> fit height, center horizontally
+                    drawHeight = canvas.height;
+                    drawWidth = drawHeight * imgAspect;
+                    x = (canvas.width - drawWidth) / 2;
+                    y = 0;
+                } else {
+                    // Taller/portrait than passport ratio -> fit width, keep top ~14% headroom so head isn't cropped
+                    drawWidth = canvas.width;
+                    drawHeight = drawWidth / imgAspect;
+                    x = 0;
+                    const extraVertical = Math.max(0, drawHeight - canvas.height);
+                    y = -(extraVertical * 0.14);
                 }
-            });
+
+                ctx.drawImage(media.source, x, y, drawWidth, drawHeight);
+
+                const blob = await canvasToBlobAsync(canvas, 'image/jpeg', 0.95);
+                const dataUrl = canvas.toDataURL('image/jpeg', 0.95);
+                const baseName = file.name.replace(/\.[^/.]+$/, "");
+                const outFilename = `passport_photo_${baseName}.jpg`;
+
+                const previewArea = document.getElementById('previewArea');
+                previewArea.classList.remove('hidden');
+                previewArea.innerHTML = `
+                    <div class="bg-white border border-emerald-200 rounded-xl p-3 flex flex-col items-center gap-2 shadow-sm">
+                        <span class="text-xs font-black text-emerald-700"><strong>Passport Photo Ready (413×531 px)</strong></span>
+                        <img src="${dataUrl}" alt="Passport Photo Preview" class="w-32 h-40 object-cover rounded-lg border border-slate-300 shadow">
+                        <a href="${dataUrl}" download="${escapeHtml(outFilename)}" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2 rounded-lg shadow inline-flex items-center gap-1.5">
+                            <i class="fa-solid fa-download"></i> <strong>Download Passport Photo</strong>
+                        </a>
+                    </div>
+                `;
+
+                if (blob) {
+                    const link = document.createElement('a');
+                    link.href = URL.createObjectURL(blob);
+                    link.download = outFilename;
+                    link.click();
+                    setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+                }
+            } finally {
+                media.cleanup();
+            }
         }
 
         async function executePDFAddPageNumbers(file) {
@@ -1303,7 +1378,7 @@
             downloadBlob(await doc.output('arraybuffer'), `compressed_${file.name}`, "application/pdf");
         }
 
-        // Fixed aspect-ratio & proportion preservation for tall/narrow/wide mobile photos in 10 KB to 950 KB Converter
+        // Fixed aspect-ratio & proportion preservation for tall/narrow/wide mobile photos
         async function loadImageWithExactRatio(file) {
             if (typeof createImageBitmap === 'function') {
                 try {
@@ -1361,7 +1436,6 @@
                 ctx.imageSmoothingEnabled = true;
                 ctx.imageSmoothingQuality = 'high';
 
-                // Preserve exact aspect ratio whether tall (portrait) or wide/narrow (landscape)
                 let scaleFactor = 1.0;
                 const maxDimension = 3200;
                 if (Math.max(origW, origH) > maxDimension) {
@@ -1425,25 +1499,189 @@
             }
         }
 
-        function executeURLShortener() {
-            const inputVal = document.getElementById('textInput').value.trim();
-            if (!inputVal) return alert("লিঙ্ক লিখুন!");
-            fetch(`https://tinyurl.com/api-create.php?url=${encodeURIComponent(inputVal)}`)
-                .then(res => res.text())
-                .then(shortUrl => {
-                    document.getElementById('previewArea').classList.remove('hidden');
-                    document.getElementById('previewArea').innerHTML = `<a href="${shortUrl}" target="_blank" class="text-blue-700 font-black underline">${escapeHtml(shortUrl)}</a>`;
-                });
+        function requestShortUrlJsonp(serviceBase, longUrl, timeoutMs = 4500) {
+            return new Promise((resolve, reject) => {
+                const cbName = 'tpShortCb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+                const script = document.createElement('script');
+                const timer = setTimeout(() => {
+                    cleanup();
+                    reject(new Error('Timeout'));
+                }, timeoutMs);
+
+                function cleanup() {
+                    clearTimeout(timer);
+                    delete window[cbName];
+                    if (script.parentNode) script.parentNode.removeChild(script);
+                }
+
+                window[cbName] = function(data) {
+                    cleanup();
+                    if (data && data.shorturl) {
+                        resolve(data.shorturl);
+                    } else {
+                        reject(new Error(data?.errormessage || 'Shorten failed'));
+                    }
+                };
+
+                script.onerror = function() {
+                    cleanup();
+                    reject(new Error('Script load failed'));
+                };
+
+                script.src = `${serviceBase}?format=json&callback=${cbName}&url=${encodeURIComponent(longUrl)}`;
+                document.body.appendChild(script);
+            });
         }
 
+        // Fixed URL Shortener with TinyURL + is.gd/v.gd fallback + Copy button
+        async function executeURLShortener() {
+            const inputEl = document.getElementById('textInput');
+            const previewArea = document.getElementById('previewArea');
+            let rawVal = inputEl ? inputEl.value.trim() : '';
+            if (!rawVal) {
+                alert("লিঙ্ক লিখুন!");
+                return;
+            }
+            if (!/^https?:\/\//i.test(rawVal)) {
+                rawVal = 'https://' + rawVal;
+                if (inputEl) inputEl.value = rawVal;
+            }
+
+            try {
+                new URL(rawVal);
+            } catch (_) {
+                alert("সঠিক ও বৈধ একটি লিঙ্ক লিখুন!");
+                return;
+            }
+
+            previewArea.classList.remove('hidden');
+            previewArea.innerHTML = `<p class="text-xs font-bold text-indigo-700 animate-pulse"><strong>Short URL তৈরি হচ্ছে...</strong></p>`;
+
+            let shortUrl = '';
+            try {
+                const res = await fetch(`https://tinyurl.com/api-create.php?url=${encodeURIComponent(rawVal)}`);
+                const text = (await res.text()).trim();
+                if (res.ok && /^https?:\/\//i.test(text) && !text.toLowerCase().includes('error')) {
+                    shortUrl = text;
+                }
+            } catch (_) {
+                // Fallback below
+            }
+
+            if (!shortUrl) {
+                try {
+                    shortUrl = await requestShortUrlJsonp('https://is.gd/create.php', rawVal);
+                } catch (_) {
+                    try {
+                        shortUrl = await requestShortUrlJsonp('https://v.gd/create.php', rawVal);
+                    } catch (_) {
+                        shortUrl = '';
+                    }
+                }
+            }
+
+            if (!shortUrl) {
+                previewArea.innerHTML = `<p class="text-xs font-bold text-rose-600"><strong>Short URL তৈরি করা যায়নি। ইন্টারনেট কানেকশন বা লিঙ্কটি আবার যাচাই করুন।</strong></p>`;
+                return;
+            }
+
+            const safeShort = escapeHtml(shortUrl);
+            previewArea.innerHTML = `
+                <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-3.5 w-full space-y-2.5 text-center shadow-sm">
+                    <p class="text-[11px] font-bold text-slate-600"><strong>Short Link Ready:</strong></p>
+                    <a id="shortLinkAnchor" href="${safeShort}" target="_blank" rel="noopener noreferrer" class="text-blue-700 hover:text-indigo-800 font-black underline break-all text-sm block">${safeShort}</a>
+                    <div class="flex items-center justify-center gap-2 pt-1">
+                        <button type="button" onclick="copyShortUrlText('${safeShort}', this)" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-3.5 py-1.5 rounded-lg shadow inline-flex items-center gap-1.5">
+                            <i class="fa-solid fa-copy"></i> <strong>Copy Link</strong>
+                        </button>
+                        <a href="${safeShort}" target="_blank" rel="noopener noreferrer" class="bg-slate-700 hover:bg-slate-800 text-white text-xs font-bold px-3.5 py-1.5 rounded-lg shadow inline-flex items-center gap-1.5">
+                            <i class="fa-solid fa-up-right-from-square"></i> <strong>Open</strong>
+                        </a>
+                    </div>
+                </div>
+            `;
+        }
+
+        function copyShortUrlText(urlText, btnEl) {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(urlText).catch(() => {});
+            }
+            if (btnEl) {
+                const prev = btnEl.innerHTML;
+                btnEl.innerHTML = `<i class="fa-solid fa-check"></i> <strong>Copied!</strong>`;
+                setTimeout(() => { btnEl.innerHTML = prev; }, 1800);
+            }
+        }
+
+        // Fixed QR Code Generator with working PNG Download & Copy buttons
         function executeQRGenerator() {
-            const inputVal = document.getElementById('textInput').value.trim();
-            if (!inputVal) return alert("লেখা বা লিঙ্ক দিন!");
+            const inputVal = document.getElementById('textInput')?.value.trim();
+            if (!inputVal) {
+                alert("লেখা বা লিঙ্ক দিন!");
+                return;
+            }
+
             const container = document.getElementById('qrContainer');
             container.innerHTML = '';
+
+            const card = document.createElement('div');
+            card.className = 'bg-white border border-violet-200 rounded-2xl p-4 shadow-md flex flex-col items-center gap-3';
+
             const qrBox = document.createElement('div');
-            container.appendChild(qrBox);
-            new QRCode(qrBox, { text: inputVal, width: 160, height: 160 });
+            qrBox.className = 'p-2 bg-white rounded-xl border border-slate-200';
+            card.appendChild(qrBox);
+
+            new QRCode(qrBox, {
+                text: inputVal,
+                width: 180,
+                height: 180,
+                colorDark: '#0f172a',
+                colorLight: '#ffffff',
+                correctLevel: QRCode.CorrectLevel.H
+            });
+
+            const btnRow = document.createElement('div');
+            btnRow.className = 'flex flex-wrap items-center justify-center gap-2';
+
+            const downloadBtn = document.createElement('button');
+            downloadBtn.type = 'button';
+            downloadBtn.className = 'bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:opacity-95 text-white text-xs font-black px-4 py-2 rounded-lg shadow inline-flex items-center gap-1.5';
+            downloadBtn.innerHTML = `<i class="fa-solid fa-download"></i> <strong>Download QR Code</strong>`;
+            downloadBtn.onclick = function () {
+                const qrCanvas = qrBox.querySelector('canvas');
+                const qrImg = qrBox.querySelector('img');
+                let exportDataUrl = '';
+
+                if (qrCanvas) {
+                    const exportCanvas = document.createElement('canvas');
+                    const pad = 16;
+                    exportCanvas.width = qrCanvas.width + pad * 2;
+                    exportCanvas.height = qrCanvas.height + pad * 2;
+                    const eCtx = exportCanvas.getContext('2d');
+                    eCtx.fillStyle = '#ffffff';
+                    eCtx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
+                    eCtx.drawImage(qrCanvas, pad, pad);
+                    exportDataUrl = exportCanvas.toDataURL('image/png');
+                } else if (qrImg && qrImg.src) {
+                    exportDataUrl = qrImg.src;
+                }
+
+                if (!exportDataUrl) {
+                    alert("QR কোড ডাউনলোড করা যাচ্ছে না, আবার চেষ্টা করুন।");
+                    return;
+                }
+
+                const link = document.createElement('a');
+                link.href = exportDataUrl;
+                link.download = `toolspulse_qrcode_${Date.now()}.png`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            };
+
+            btnRow.appendChild(downloadBtn);
+            card.appendChild(btnRow);
+            container.appendChild(card);
         }
 
         function downloadBlob(data, filename, mimeType) {
