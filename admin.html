@@ -143,7 +143,7 @@
         /* Stat Cards Grid */
         .stats-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
             gap: 16px;
             margin-bottom: 24px;
         }
@@ -338,6 +338,16 @@
         <section id="dashboard" class="tab-content active">
             <div class="stats-grid">
                 <div class="stat-card">
+                    <h4>আজকের ভিজিটর (Daily Visitors)</h4>
+                    <div class="number" id="statDailyVisitors" style="color: #38bdf8;">0</div>
+                    <div class="sub-meta" id="statDailyDateSub">তারিখ: আজকের লাইভ হিসাব</div>
+                </div>
+                <div class="stat-card">
+                    <h4>মোট ভিজিটর (Total Visitors)</h4>
+                    <div class="number" id="statVisitors">0</div>
+                    <div class="sub-meta" id="statLiveNowSub">লাইভ সেশন: ১টি সক্রিয়</div>
+                </div>
+                <div class="stat-card">
                     <h4>সর্বমোট আয় (Total Revenue)</h4>
                     <div class="number" id="statTotalEarnings" style="color: var(--success);">৳ 0.00</div>
                     <div class="sub-meta">CPM / CPC ও ম্যানুয়াল আপডেট সিঙ্কড</div>
@@ -346,11 +356,6 @@
                     <h4>আজকের আনুমানিক আয়</h4>
                     <div class="number" id="statTodayEarnings" style="color: var(--warning);">৳ 0.00</div>
                     <div class="sub-meta">আজকের আপডেটেড হিসাব</div>
-                </div>
-                <div class="stat-card">
-                    <h4>লাইফটাইম ইউজার / ভিজিটর</h4>
-                    <div class="number" id="statVisitors">0</div>
-                    <div class="sub-meta">ওয়েবসাইট ভিজিটর কাউন্টারের সাথে সিঙ্কড</div>
                 </div>
                 <div class="stat-card">
                     <h4>সক্রিয় টুলস / ইউজার</h4>
@@ -526,12 +531,16 @@
         <!-- ৮. গ্লোবাল কাউন্টার ও ব্যাকআপ সেটিংস -->
         <section id="settings" class="tab-content">
             <div class="card">
-                <h3><span><i class="fa-solid fa-database"></i> Visitor & User Base Counter Management</span></h3>
+                <h3><span><i class="fa-solid fa-database"></i> Daily & Total Visitor Counter Management</span></h3>
+                <label>Set Today's Daily Visitors Count:</label>
+                <input type="number" id="manualDailyVisitorInput" min="0">
+
                 <label>Set Total Visitors / Users Count Base:</label>
-                <input type="number" id="manualVisitorInput">
+                <input type="number" id="manualVisitorInput" min="0">
+
                 <label>Top Announcement Banner Text (খালি রাখলে ব্যানার লুকানো থাকবে):</label>
                 <input type="text" id="siteBannerInput" placeholder="যেমন: Kora AI Agent v2.0 এখন লাইভ — বিশেষ অফার চলছে!">
-                <button class="btn btn-success" onclick="updateVisitorCounter()"><i class="fa-solid fa-rotate"></i> Sync Counter & Banner</button>
+                <button class="btn btn-success" onclick="updateVisitorCounter()"><i class="fa-solid fa-rotate"></i> Sync Daily & Total Visitors</button>
             </div>
 
             <div class="card">
@@ -550,6 +559,7 @@
     <!-- JavaScript System -->
     <script>
         const channel = ('BroadcastChannel' in window) ? new BroadcastChannel('toolspulse_live_sync') : null;
+        const ADMIN_SESSION_ID = 'admin-' + Math.random().toString(36).slice(2, 9);
 
         let usersList = JSON.parse(localStorage.getItem('toolspulse_users_list') || 'null') || [
             { id: "USR-101", ip: "192.168.1.10 (Windows)", joinDate: "2026-09-01", clicks: 0, status: "Active" },
@@ -577,6 +587,90 @@
         ];
 
         let analyticsChart;
+
+        function getTodayKey() {
+            const now = new Date();
+            const y = now.getFullYear();
+            const m = String(now.getMonth() + 1).padStart(2, '0');
+            const d = String(now.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function getDailyVisitorMap() {
+            try {
+                return JSON.parse(localStorage.getItem('toolspulse_daily_visitors') || '{}');
+            } catch (e) {
+                return {};
+            }
+        }
+
+        function saveDailyVisitorMap(map) {
+            localStorage.setItem('toolspulse_daily_visitors', JSON.stringify(map));
+        }
+
+        function ensureLiveVisitorTracking() {
+            const todayKey = getTodayKey();
+            const map = getDailyVisitorMap();
+
+            const rawTotal = parseInt(localStorage.getItem('visitor_count') || localStorage.getItem('totalVisitors') || '10248', 10);
+            const totalBase = Number.isFinite(rawTotal) && rawTotal >= 0 ? rawTotal : 10248;
+
+            if (typeof map[todayKey] !== 'number') {
+                // Seed initial daily figure if not yet recorded for today
+                const seededDaily = parseInt(localStorage.getItem('toolspulse_daily_count') || '1', 10);
+                map[todayKey] = Number.isFinite(seededDaily) && seededDaily > 0 ? seededDaily : 1;
+                saveDailyVisitorMap(map);
+            }
+
+            if (!sessionStorage.getItem('toolspulse_counted_session_' + todayKey)) {
+                sessionStorage.setItem('toolspulse_counted_session_' + todayKey, '1');
+                const nextTotal = totalBase + 1;
+                const nextDaily = (map[todayKey] || 0) + 1;
+                localStorage.setItem('visitor_count', String(nextTotal));
+                localStorage.setItem('totalVisitors', String(nextTotal));
+                map[todayKey] = nextDaily;
+                localStorage.setItem('toolspulse_daily_count', String(nextDaily));
+                saveDailyVisitorMap(map);
+                notifyLiveUpdate('Visitor Ping');
+            }
+
+            heartbeatPresence();
+        }
+
+        function heartbeatPresence() {
+            const now = Date.now();
+            let heartbeats = {};
+            try {
+                heartbeats = JSON.parse(localStorage.getItem('toolspulse_live_heartbeats') || '{}');
+            } catch (e) {
+                heartbeats = {};
+            }
+            heartbeats[ADMIN_SESSION_ID] = now;
+            const activeIds = Object.keys(heartbeats).filter(id => (now - heartbeats[id]) <= 15000);
+            const cleaned = {};
+            activeIds.forEach(id => { cleaned[id] = heartbeats[id]; });
+            localStorage.setItem('toolspulse_live_heartbeats', JSON.stringify(cleaned));
+            return Math.max(1, activeIds.length);
+        }
+
+        function getRecent7DaysSeries() {
+            const map = getDailyVisitorMap();
+            const labels = [];
+            const values = [];
+            const now = new Date();
+
+            for (let offset = 6; offset >= 0; offset--) {
+                const dt = new Date(now);
+                dt.setDate(now.getDate() - offset);
+                const y = dt.getFullYear();
+                const m = String(dt.getMonth() + 1).padStart(2, '0');
+                const d = String(dt.getDate()).padStart(2, '0');
+                const key = `${y}-${m}-${d}`;
+                labels.push(offset === 0 ? 'Today' : `${d}/${m}`);
+                values.push(parseInt(map[key] || 0, 10) || 0);
+            }
+            return { labels, values };
+        }
 
         function notifyLiveUpdate(reason = 'Update') {
             localStorage.setItem('toolspulse_last_sync', String(Date.now()));
@@ -799,9 +893,10 @@
             document.getElementById('statTodayEarnings').innerText = `৳ ${today}`;
 
             if (analyticsChart) {
-                const visitorsNum = parseInt(localStorage.getItem('visitor_count') || localStorage.getItem('totalVisitors') || 0, 10) || 0;
+                const series = getRecent7DaysSeries();
+                analyticsChart.data.labels = series.labels;
                 analyticsChart.data.datasets[0].data = [0, 0, 0, 0, 0, 0, parseFloat(today)];
-                analyticsChart.data.datasets[1].data = [0, 0, 0, 0, 0, 0, visitorsNum];
+                analyticsChart.data.datasets[1].data = series.values;
                 analyticsChart.update();
             }
         }
@@ -841,13 +936,38 @@
         }
 
         function loadScriptData() {
-            const currentVisitors = localStorage.getItem('visitor_count') || localStorage.getItem('totalVisitors') || 0;
-            document.getElementById('statVisitors').innerText = Number(currentVisitors).toLocaleString('en-US');
-            document.getElementById('manualVisitorInput').value = currentVisitors;
+            const todayKey = getTodayKey();
+            const map = getDailyVisitorMap();
+            const dailyCount = parseInt(map[todayKey] || localStorage.getItem('toolspulse_daily_count') || '0', 10) || 0;
+            const currentVisitors = parseInt(localStorage.getItem('visitor_count') || localStorage.getItem('totalVisitors') || '0', 10) || 0;
+            const liveSessions = heartbeatPresence();
+
+            const dailyEl = document.getElementById('statDailyVisitors');
+            if (dailyEl) dailyEl.innerText = dailyCount.toLocaleString('en-US');
+
+            const dailyDateEl = document.getElementById('statDailyDateSub');
+            if (dailyDateEl) dailyDateEl.innerText = `তারিখ: ${todayKey}`;
+
+            const liveNowEl = document.getElementById('statLiveNowSub');
+            if (liveNowEl) liveNowEl.innerText = `লাইভ সেশন: ${liveSessions}টি সক্রিয়`;
+
+            document.getElementById('statVisitors').innerText = currentVisitors.toLocaleString('en-US');
+
+            const manualDailyInput = document.getElementById('manualDailyVisitorInput');
+            if (manualDailyInput && document.activeElement !== manualDailyInput) {
+                manualDailyInput.value = dailyCount;
+            }
+
+            const manualTotalInput = document.getElementById('manualVisitorInput');
+            if (manualTotalInput && document.activeElement !== manualTotalInput) {
+                manualTotalInput.value = currentVisitors;
+            }
 
             const bannerText = localStorage.getItem('toolspulse_site_banner') || '';
             const bannerInput = document.getElementById('siteBannerInput');
-            if (bannerInput) bannerInput.value = bannerText;
+            if (bannerInput && document.activeElement !== bannerInput) {
+                bannerInput.value = bannerText;
+            }
 
             const adBlockUntil = localStorage.getItem('adBlockUntil');
             const now = Date.now();
@@ -892,15 +1012,23 @@
         }
 
         function updateVisitorCounter() {
-            const newValue = parseInt(document.getElementById('manualVisitorInput').value, 10) || 0;
+            const todayKey = getTodayKey();
+            const map = getDailyVisitorMap();
+            const newDaily = Math.max(0, parseInt(document.getElementById('manualDailyVisitorInput')?.value, 10) || 0);
+            const newTotal = Math.max(0, parseInt(document.getElementById('manualVisitorInput')?.value, 10) || 0);
             const bannerVal = (document.getElementById('siteBannerInput')?.value || '').trim();
-            localStorage.setItem('totalVisitors', String(newValue));
-            localStorage.setItem('visitor_count', String(newValue));
+
+            map[todayKey] = newDaily;
+            saveDailyVisitorMap(map);
+            localStorage.setItem('toolspulse_daily_count', String(newDaily));
+            localStorage.setItem('totalVisitors', String(newTotal));
+            localStorage.setItem('visitor_count', String(newTotal));
             localStorage.setItem('toolspulse_site_banner', bannerVal);
+
             loadScriptData();
             loadRevenueData();
-            appendActivityLog('Global Counter', `ভিজিটর বেস ${newValue.toLocaleString('en-US')} ও ব্যানার সিঙ্ক করা হয়েছে।`);
-            alert('Visitor counter & banner updated successfully!');
+            appendActivityLog('Visitor Counter', `আজকের ভিজিটর ${newDaily.toLocaleString('en-US')} ও মোট ভিজিটর ${newTotal.toLocaleString('en-US')} সিঙ্ক করা হয়েছে।`);
+            alert('Daily & Total visitor counters updated successfully!');
         }
 
         function exportBackupJson() {
@@ -908,6 +1036,8 @@
                 exportedAt: new Date().toISOString(),
                 visitor_count: localStorage.getItem('visitor_count'),
                 totalVisitors: localStorage.getItem('totalVisitors'),
+                toolspulse_daily_count: localStorage.getItem('toolspulse_daily_count'),
+                toolspulse_daily_visitors: getDailyVisitorMap(),
                 adRevenueConfig: JSON.parse(localStorage.getItem('adRevenueConfig') || '{}'),
                 siteAdsConfig: JSON.parse(localStorage.getItem('siteAdsConfig') || '{}'),
                 toolspulse_kora_posts: JSON.parse(localStorage.getItem('toolspulse_kora_posts') || '[]'),
@@ -933,6 +1063,8 @@
                     const data = JSON.parse(ev.target.result);
                     if (data.visitor_count) localStorage.setItem('visitor_count', String(data.visitor_count));
                     if (data.totalVisitors) localStorage.setItem('totalVisitors', String(data.totalVisitors));
+                    if (data.toolspulse_daily_count) localStorage.setItem('toolspulse_daily_count', String(data.toolspulse_daily_count));
+                    if (data.toolspulse_daily_visitors) saveDailyVisitorMap(data.toolspulse_daily_visitors);
                     if (data.adRevenueConfig) localStorage.setItem('adRevenueConfig', JSON.stringify(data.adRevenueConfig));
                     if (data.siteAdsConfig) localStorage.setItem('siteAdsConfig', JSON.stringify(data.siteAdsConfig));
                     if (data.toolspulse_kora_posts) localStorage.setItem('toolspulse_kora_posts', JSON.stringify(data.toolspulse_kora_posts));
@@ -951,6 +1083,7 @@
         }
 
         function syncAllData(showStamp = false) {
+            ensureLiveVisitorTracking();
             usersList = JSON.parse(localStorage.getItem('toolspulse_users_list') || 'null') || usersList;
             renderUserTable();
             renderTools();
@@ -978,10 +1111,11 @@
 
         window.onload = function () {
             const ctx = document.getElementById('analyticsChart').getContext('2d');
+            const initialSeries = getRecent7DaysSeries();
             analyticsChart = new Chart(ctx, {
                 type: 'line',
                 data: {
-                    labels: ['Day 1', 'Day 2', 'Day 3', 'Day 4', 'Day 5', 'Day 6', 'Today'],
+                    labels: initialSeries.labels,
                     datasets: [
                         {
                             label: 'আয় (BDT)',
@@ -992,8 +1126,8 @@
                             tension: 0.35
                         },
                         {
-                            label: 'ট্রাফিক / ভিজিটর',
-                            data: [0, 0, 0, 0, 0, 0, 0],
+                            label: 'ডেইলি ভিজিটর',
+                            data: initialSeries.values,
                             borderColor: '#06b6d4',
                             backgroundColor: 'rgba(6, 182, 212, 0.12)',
                             fill: true,
