@@ -4,8 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ToolsPulse - Master Admin Panel</title>
-    <!-- Colorful Favicon -->
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g1' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23ff512f'/%3E%3Cstop offset='50%25' stop-color='%23f09819'/%3E%3Cstop offset='100%25' stop-color='%2300c6ff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='4' y='4' width='56' height='56' rx='16' fill='url(%23g1)'/%3E%3Cpath d='M36 12L18 35h12l-2 17 18-23H34l2-17z' fill='%23ffffff'/%3E%3C/svg%3E">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#1e1b4b">
+    <link rel="icon" type="image/svg+xml" href="assets/tp-logo-icon.svg">
+    <link rel="icon" href="assets/favicon.ico" sizes="any">
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
     <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <!-- FontAwesome Icons -->
@@ -13,305 +16,383 @@
     <style>
         :root {
             --bg-dark: #070d19;
-            --panel-bg: #111b2e;
-            --card-bg: #1a2942;
-            --accent: #06b6d4;
-            --accent-2: #8b5cf6;
+            --panel-bg: rgba(255, 255, 255, 0.10);
+            --card-bg: rgba(255, 255, 255, 0.08);
+            --input-bg: rgba(2, 6, 23, 0.55);
+            --accent: #67e8f9;
+            --accent-2: #c4b5fd;
             --text-light: #f8fafc;
-            --text-dim: #94a3b8;
-            --danger: #ef4444;
-            --success: #10b981;
-            --warning: #f59e0b;
-            --border: rgba(148, 163, 184, 0.18);
+            --text-dim: #cbd5e1;
+            --danger: #f87171;
+            --success: #34d399;
+            --warning: #fbbf24;
+            --border: rgba(255, 255, 255, 0.20);
+            --glass-blur: blur(18px) saturate(150%);
+            --grad: linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #db2777 100%);
         }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', 'Noto Sans Bengali', 'Hind Siliguri', Tahoma, Geneva, Verdana, sans-serif; }
+        html { background: #0f0d1c; overflow-x: hidden; }
         body {
-            background: radial-gradient(circle at top right, rgba(6, 182, 212, 0.12), transparent 40%),
-                        radial-gradient(circle at bottom left, rgba(139, 92, 246, 0.12), transparent 40%),
-                        var(--bg-dark);
             color: var(--text-light);
             display: flex;
             min-height: 100vh;
+            overflow-x: hidden;
+            gap: 0;
+        }
+
+        /* ===== Office backdrop (same as site) ===== */
+        .tp-backdrop {
+            position: fixed; inset: 0; z-index: -1; pointer-events: none;
+            background:
+                url('assets/bg-office-dark.webp') center / cover no-repeat,
+                radial-gradient(ellipse at 78% 22%, rgba(251, 191, 36, 0.25), transparent 42%),
+                linear-gradient(160deg, #3b2f4a 0%, #2a2340 40%, #1c1a33 70%, #141225 100%);
+        }
+        .tp-backdrop::after {
+            content: ""; position: absolute; inset: 0;
+            background: linear-gradient(180deg, rgba(15, 23, 42, 0.62) 0%, rgba(30, 27, 75, 0.50) 45%, rgba(15, 23, 42, 0.78) 100%);
+        }
+
+        /* ===== Glass primitives ===== */
+        .glass, .sidebar, .header, .card, .stat-card {
+            background: var(--panel-bg);
+            -webkit-backdrop-filter: var(--glass-blur);
+            backdrop-filter: var(--glass-blur);
+            border: 1px solid var(--border);
+            box-shadow: 0 24px 60px -18px rgba(0, 0, 0, 0.55), 0 8px 24px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.18);
         }
 
         /* Sidebar Navigation */
         .sidebar {
-            width: 275px;
-            background: rgba(17, 27, 46, 0.95);
-            backdrop-filter: blur(12px);
-            padding: 22px 18px;
-            border-right: 1px solid var(--border);
+            width: 280px;
+            margin: 14px 0 14px 14px;
+            padding: 18px 14px;
+            border-radius: 24px;
             display: flex;
             flex-direction: column;
-            gap: 8px;
+            gap: 6px;
             position: sticky;
-            top: 0;
-            height: 100vh;
+            top: 14px;
+            height: calc(100vh - 28px);
             overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(255,255,255,.2) transparent;
+            flex-shrink: 0;
         }
         .brand-box {
             display: flex;
             align-items: center;
             gap: 12px;
             padding: 10px 12px;
-            margin-bottom: 14px;
-            border-radius: 12px;
-            background: linear-gradient(135deg, rgba(6, 182, 212, 0.16), rgba(139, 92, 246, 0.16));
+            margin-bottom: 12px;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.08);
             border: 1px solid var(--border);
         }
-        .brand-logo {
-            width: 38px;
-            height: 38px;
-            border-radius: 10px;
-            background: linear-gradient(135deg, #ff416c, #ff8c00, #00b4db);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #fff;
-            font-size: 18px;
-            box-shadow: 0 6px 16px rgba(6, 182, 212, 0.25);
-        }
-        .brand-box h2 { font-size: 18px; font-weight: 800; letter-spacing: 0.3px; }
+        .brand-logo { width: 42px; height: 42px; flex-shrink: 0; filter: drop-shadow(0 6px 14px rgba(124, 58, 237, 0.45)); }
+        .brand-box h2 { font-size: 18px; font-weight: 800; letter-spacing: 0.2px; }
+        .brand-box h2 .pulse { background: linear-gradient(90deg, #a5b4fc, #d8b4fe, #f9a8d4); -webkit-background-clip: text; background-clip: text; color: transparent; }
         .brand-box small { display: block; font-size: 11px; color: var(--text-dim); }
+        .nav-group { font-size: 10.5px; text-transform: uppercase; letter-spacing: .8px; color: rgba(203,213,225,.6); margin: 10px 8px 2px; font-weight: 700; }
 
         .nav-btn {
             background: transparent;
             color: var(--text-dim);
             border: 1px solid transparent;
-            padding: 11px 14px;
+            padding: 10px 12px;
             text-align: left;
             font-size: 13.5px;
-            border-radius: 10px;
+            border-radius: 12px;
             cursor: pointer;
-            transition: all 0.22s ease;
+            transition: all 0.2s ease;
             display: flex;
             align-items: center;
             gap: 10px;
             width: 100%;
             font-weight: 600;
+            min-height: 44px;
         }
-        .nav-btn:hover {
-            background: rgba(255, 255, 255, 0.05);
-            color: #fff;
-            border-color: var(--border);
-        }
-        .nav-btn.active {
-            background: linear-gradient(135deg, #06b6d4, #3b82f6);
-            color: #fff;
-            box-shadow: 0 8px 20px rgba(6, 182, 212, 0.25);
-        }
+        .nav-btn i { width: 18px; text-align: center; }
+        .nav-btn:hover { background: rgba(255, 255, 255, 0.10); color: #fff; border-color: var(--border); transform: translateX(2px); }
+        .nav-btn.active { background: var(--grad); color: #fff; border-color: rgba(255,255,255,.35); box-shadow: 0 10px 24px -6px rgba(168, 85, 247, 0.55); }
+        .sidebar-foot { margin-top: auto; padding-top: 10px; display: grid; gap: 6px; }
+        .kbd { font-size: 10.5px; border: 1px solid var(--border); border-radius: 6px; padding: 1px 6px; color: var(--text-dim); margin-left: auto; }
 
         /* Main Workspace */
-        .main-content { flex: 1; padding: 26px; overflow-y: auto; }
+        .main-content { flex: 1; min-width: 0; padding: 14px 18px 40px; overflow-y: auto; }
         .header {
             display: flex;
             flex-wrap: wrap;
             justify-content: space-between;
             align-items: center;
             gap: 14px;
-            margin-bottom: 24px;
-            background: var(--panel-bg);
-            padding: 18px 22px;
-            border-radius: 16px;
-            border: 1px solid var(--border);
+            margin-bottom: 20px;
+            padding: 16px 20px;
+            border-radius: 22px;
+            position: sticky;
+            top: 14px;
+            z-index: 20;
         }
-        .header-title h2 { font-size: 21px; font-weight: 800; }
+        .header-title h2 { font-size: 20px; font-weight: 800; }
         .live-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
-            font-size: 12px;
-            color: var(--success);
-            background: rgba(16, 185, 129, 0.12);
-            border: 1px solid rgba(16, 185, 129, 0.3);
-            padding: 4px 10px;
-            border-radius: 999px;
-            margin-top: 6px;
-            font-weight: 600;
+            display: inline-flex; align-items: center; gap: 7px; font-size: 12px; color: var(--success);
+            background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(52, 211, 153, 0.35);
+            padding: 4px 10px; border-radius: 999px; margin-top: 6px; font-weight: 600;
         }
-        .dot-pulse {
-            width: 8px; height: 8px; border-radius: 50%; background: var(--success);
-            animation: pulse 1.6s infinite;
-        }
-        @keyframes pulse {
-            0%, 100% { opacity: 1; transform: scale(1); }
-            50% { opacity: 0.45; transform: scale(1.25); }
-        }
-        .header-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+        .clock-pill { color: #e0e7ff; background: rgba(255,255,255,.10); border-color: var(--border); margin-left: 6px; }
+        .dot-pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--success); animation: pulse 1.6s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(1.25); } }
+        .header-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 
         /* Stat Cards Grid */
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
-            gap: 16px;
-            margin-bottom: 24px;
-        }
-        .stat-card {
-            background: linear-gradient(160deg, rgba(26, 41, 66, 0.9), rgba(17, 27, 46, 0.95));
-            padding: 18px;
-            border-radius: 16px;
-            border: 1px solid var(--border);
-            position: relative;
-            overflow: hidden;
-            transition: transform 0.2s ease, border-color 0.2s ease;
-        }
-        .stat-card:hover { transform: translateY(-3px); border-color: rgba(6, 182, 212, 0.45); }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-bottom: 20px; }
+        .stat-card { padding: 18px; border-radius: 20px; position: relative; overflow: hidden; transition: transform 0.2s ease, border-color 0.2s ease, box-shadow .2s; }
+        .stat-card::after { content: ""; position: absolute; width: 120px; height: 120px; right: -40px; top: -40px; border-radius: 50%; background: radial-gradient(circle, rgba(196,181,253,.35), transparent 70%); }
+        .stat-card:hover { transform: translateY(-3px); border-color: rgba(196, 181, 253, 0.6); box-shadow: 0 28px 60px -18px rgba(124,58,237,.55); }
         .stat-card h4 { font-size: 11.5px; color: var(--text-dim); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.4px; }
-        .stat-card .number { font-size: 23px; font-weight: 800; color: var(--accent); }
+        .stat-card .number { font-size: 25px; font-weight: 800; color: var(--accent); text-shadow: 0 2px 14px rgba(103,232,249,.25); }
         .stat-card .sub-meta { font-size: 11px; color: var(--text-dim); margin-top: 6px; }
 
         /* Tab Layouts */
-        .tab-content { display: none; animation: fadeIn 0.22s ease; }
+        .tab-content { display: none; animation: fadeIn 0.25s ease; }
         .tab-content.active { display: block; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
-        .card {
-            background: var(--panel-bg);
-            padding: 22px;
-            border-radius: 16px;
-            border: 1px solid var(--border);
-            margin-bottom: 20px;
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
-        }
+        .card { padding: 22px; border-radius: 22px; margin-bottom: 18px; }
         .card h3 {
-            margin-bottom: 16px;
-            color: #e2e8f0;
-            border-bottom: 1px solid var(--border);
-            padding-bottom: 10px;
-            font-size: 16px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
+            margin-bottom: 16px; color: #f1f5f9; border-bottom: 1px solid var(--border); padding-bottom: 10px;
+            font-size: 16px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
         }
-        .card h3 span i { color: var(--accent); margin-right: 8px; }
+        .card h3 span i { color: var(--accent-2); margin-right: 8px; }
+        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; }
+        .muted { font-size: 13px; color: var(--text-dim); margin-bottom: 14px; line-height: 1.6; }
 
         /* Forms & Inputs */
-        label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 13px; color: #cbd5e1; }
+        label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 13px; color: #e2e8f0; }
         input, select, textarea {
-            width: 100%;
-            padding: 10px 12px;
-            margin-bottom: 14px;
-            background: var(--bg-dark);
-            border: 1px solid var(--border);
-            color: #fff;
-            border-radius: 10px;
-            outline: none;
-            font-size: 14px;
-            transition: border-color 0.2s;
+            width: 100%; padding: 10px 12px; margin-bottom: 14px; background: var(--input-bg);
+            border: 1px solid var(--border); color: #fff; border-radius: 12px; outline: none; font-size: 14px;
+            transition: border-color 0.2s, box-shadow .2s; min-height: 44px;
         }
-        input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+        select option { color: #0f172a; }
+        input[type="file"] { padding: 9px; }
+        input:focus, select:focus, textarea:focus { border-color: #a78bfa; box-shadow: 0 0 0 3px rgba(167,139,250,.25); }
         textarea { height: 84px; resize: vertical; }
+        input[type="color"] { padding: 4px; height: 44px; }
 
         .btn {
-            padding: 10px 16px;
-            border: none;
-            border-radius: 10px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: all 0.2s;
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
-            font-size: 12.5px;
+            padding: 10px 16px; border: 1px solid rgba(255,255,255,.18); border-radius: 12px; font-weight: 700; cursor: pointer;
+            transition: all 0.2s; display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; min-height: 40px; color: #fff;
         }
-        .btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+        .btn:hover { filter: brightness(1.1); transform: translateY(-1px); }
         .btn-success { background: linear-gradient(135deg, #10b981, #059669); color: #fff; }
-        .btn-danger { background: linear-gradient(135deg, #ef4444, #dc2626); color: #fff; }
-        .btn-primary { background: linear-gradient(135deg, #06b6d4, #2563eb); color: #fff; }
-        .btn-purple { background: linear-gradient(135deg, #a855f7, #6366f1); color: #fff; }
-        .btn-ghost { background: var(--card-bg); color: #e2e8f0; border: 1px solid var(--border); }
+        .btn-danger { background: linear-gradient(135deg, #ef4444, #db2777); color: #fff; }
+        .btn-primary { background: linear-gradient(135deg, #4f46e5, #7c3aed); color: #fff; }
+        .btn-purple { background: var(--grad); color: #fff; }
+        .btn-ghost { background: rgba(255,255,255,.10); color: #f1f5f9; border: 1px solid var(--border); }
+        .btn-sm { padding: 5px 10px; font-size: 11px; min-height: 30px; }
 
         /* Table Design */
-        .table-wrap { overflow-x: auto; }
-        table { width: 100%; border-collapse: collapse; margin-top: 6px; }
-        th, td { padding: 12px; text-align: left; border-bottom: 1px solid var(--border); font-size: 13px; }
-        th { background: var(--card-bg); color: var(--accent); font-weight: 700; }
+        .table-wrap { overflow-x: auto; border-radius: 14px; border: 1px solid var(--border); }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid rgba(255,255,255,.10); font-size: 13px; }
+        th { background: rgba(255,255,255,.10); color: #ddd6fe; font-weight: 700; position: sticky; top: 0; }
+        tbody tr:hover td { background: rgba(255,255,255,.05); }
 
         /* Switch Styling */
-        .switch { position: relative; display: inline-block; width: 46px; height: 24px; flex-shrink: 0; }
-        .switch input { opacity: 0; width: 0; height: 0; }
-        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #475569; transition: .35s; border-radius: 24px; }
-        .slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background-color: white; transition: .35s; border-radius: 50%; }
-        input:checked + .slider { background: linear-gradient(135deg, #06b6d4, #10b981); }
+        .switch { position: relative; display: inline-block; width: 48px; height: 26px; flex-shrink: 0; margin: 0; }
+        .switch input { opacity: 0; width: 0; height: 0; min-height: 0; }
+        .slider { position: absolute; cursor: pointer; inset: 0; background-color: rgba(148,163,184,.45); transition: .3s; border-radius: 26px; border: 1px solid var(--border); }
+        .slider:before { position: absolute; content: ""; height: 20px; width: 20px; left: 2px; bottom: 2px; background-color: white; transition: .3s; border-radius: 50%; box-shadow: 0 2px 6px rgba(0,0,0,.3); }
+        input:checked + .slider { background: linear-gradient(135deg, #7c3aed, #10b981); }
         input:checked + .slider:before { transform: translateX(22px); }
+        .switch-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 14px; background: rgba(255,255,255,.06); border: 1px solid var(--border); margin-bottom: 10px; }
+        .switch-row strong { font-size: 13.5px; }
+        .switch-row small { display: block; color: var(--text-dim); font-size: 11.5px; margin-top: 2px; }
 
         /* Badges */
-        .badge { padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; }
-        .badge-active { background: rgba(16, 185, 129, 0.18); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35); }
-        .badge-blocked { background: rgba(239, 68, 68, 0.18); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.35); }
-        .badge-off { background: rgba(148, 163, 184, 0.18); color: #cbd5e1; }
+        .badge { padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+        .badge-active { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.35); }
+        .badge-blocked { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(248, 113, 113, 0.35); }
+        .badge-off { background: rgba(148, 163, 184, 0.18); color: #e2e8f0; }
+        .badge-pin { background: rgba(251, 191, 36, 0.18); color: #fde68a; border: 1px solid rgba(251, 191, 36, 0.4); }
 
-        .tools-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 14px; }
+        .tools-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
         .tool-card {
-            background: var(--card-bg);
-            padding: 15px;
-            border-radius: 12px;
-            border: 1px solid var(--border);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 10px;
+            background: var(--card-bg); padding: 14px; border-radius: 16px; border: 1px solid var(--border);
+            display: flex; justify-content: space-between; align-items: center; gap: 10px; transition: transform .18s, border-color .18s;
         }
+        .tool-card:hover { transform: translateY(-2px); border-color: rgba(196,181,253,.55); }
+        .tool-card i { color: var(--accent) !important; }
+        .usage-chip { display: inline-block; margin-top: 4px; font-size: 10.5px; padding: 1px 8px; border-radius: 999px; background: rgba(103,232,249,.12); color: #a5f3fc; border: 1px solid rgba(103,232,249,.3); }
 
-        .kora-admin-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; margin-top: 16px; }
+        .kora-admin-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; margin-top: 16px; }
         .kora-admin-item {
-            background: var(--card-bg);
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 15px;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            gap: 10px;
+            background: var(--card-bg); border: 1px solid var(--border); border-radius: 18px; padding: 15px;
+            display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
         }
-        .kora-admin-item img { width: 100%; height: 150px; object-fit: cover; border-radius: 10px; background: var(--bg-dark); }
+        .kora-admin-item img { width: 100%; height: 150px; object-fit: cover; border-radius: 12px; background: var(--bg-dark); }
+        .kora-actions { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }
+
+        .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+        .toolbar input, .toolbar select { margin: 0; width: auto; flex: 1 1 200px; }
+        .quick-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+        .quick-btn { justify-content: flex-start; padding: 14px; border-radius: 16px; font-size: 13px; }
+        .quick-btn i { font-size: 16px; }
+
+        .banner-preview { border-radius: 14px; padding: 10px 14px; font-weight: 700; font-size: 13px; display: flex; gap: 8px; align-items: center; margin-bottom: 14px; }
+
+        /* ===== Toasts ===== */
+        #toastHost { position: fixed; right: 16px; bottom: 16px; z-index: 200; display: grid; gap: 8px; max-width: min(380px, calc(100vw - 32px)); }
+        .toast { background: rgba(15,23,42,.78); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); border: 1px solid var(--border); border-left: 4px solid #a78bfa; color: #fff; padding: 12px 14px; border-radius: 14px; font-size: 13px; font-weight: 600; box-shadow: 0 16px 40px rgba(0,0,0,.4); animation: toastIn .25s ease; }
+        @keyframes toastIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+        /* ===== Modal / Lock / Palette ===== */
+        .overlay { position: fixed; inset: 0; z-index: 150; display: none; align-items: center; justify-content: center; padding: 16px; background: rgba(2,6,23,.55); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+        .overlay.show { display: flex; }
+        .modal { width: min(560px, 100%); padding: 22px; border-radius: 24px; background: rgba(30, 27, 60, .72); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); border: 1px solid var(--border); box-shadow: 0 30px 80px rgba(0,0,0,.55); max-height: 90vh; overflow: auto; }
+        .modal h3 { font-size: 17px; margin-bottom: 14px; }
+        #lockScreen { z-index: 300; background: rgba(2,6,23,.35); }
+        .lock-card { width: min(380px, 100%); text-align: center; }
+        .lock-card svg { width: 76px; height: 76px; margin: 0 auto 10px; display: block; filter: drop-shadow(0 10px 24px rgba(124,58,237,.55)); }
+        .pin-input { text-align: center; font-size: 22px; letter-spacing: 10px; font-weight: 800; }
+        .pin-input::placeholder { letter-spacing: normal; font-size: 15px; font-weight: 600; }
+        .palette { width: min(560px, 100%); padding: 10px; align-self: flex-start; margin-top: 12vh; }
+        .palette input { margin: 0 0 8px; font-size: 15px; }
+        .palette-list { max-height: 50vh; overflow: auto; display: grid; gap: 4px; }
+        .palette-item { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 12px; cursor: pointer; font-size: 13.5px; color: #e2e8f0; border: 1px solid transparent; background: transparent; text-align: left; width: 100%; }
+        .palette-item:hover, .palette-item.sel { background: rgba(255,255,255,.10); border-color: var(--border); }
+        .palette-item i { width: 18px; color: var(--accent-2); }
 
         @media (max-width: 860px) {
             body { flex-direction: column; }
-            .sidebar { width: 100%; height: auto; position: static; flex-direction: row; flex-wrap: wrap; }
-            .brand-box { width: 100%; }
-            .nav-btn { width: auto; flex: 1 1 160px; }
+            .sidebar { width: auto; height: auto; position: static; flex-direction: row; flex-wrap: nowrap; overflow-x: auto; margin: 10px 10px 0; padding: 10px; border-radius: 18px; }
+            .brand-box { flex: 0 0 auto; margin: 0; }
+            .nav-group, .sidebar-foot .kbd { display: none; }
+            .nav-btn { width: auto; flex: 0 0 auto; white-space: nowrap; }
+            .sidebar-foot { margin: 0; display: flex; }
+            .main-content { padding: 10px 10px 40px; }
+            .header { position: static; }
+            .glass, .sidebar, .header, .card, .stat-card, .modal { -webkit-backdrop-filter: blur(13px) saturate(140%); backdrop-filter: blur(13px) saturate(140%); }
+            .grid-2 { grid-template-columns: 1fr; }
         }
+        @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
     </style>
 </head>
 <body>
+    <div class="tp-backdrop" aria-hidden="true"></div>
+    <div id="toastHost" aria-live="polite"></div>
+
+    <!-- PIN lock screen -->
+    <div id="lockScreen" class="overlay" role="dialog" aria-modal="true" aria-labelledby="lockTitle">
+        <form class="modal lock-card" onsubmit="submitLock(event)">
+            <svg class="lock-logo" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <defs>
+                        <linearGradient id="lkBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4F46E5"/><stop offset=".45" stop-color="#7C3AED"/><stop offset=".8" stop-color="#A21CAF"/><stop offset="1" stop-color="#DB2777"/></linearGradient>
+                        <radialGradient id="lkGlow" cx=".25" cy=".15" r=".9"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset=".5" stop-color="#fff" stop-opacity=".06"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+                        <linearGradient id="lkEdge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".5" stop-color="#fff" stop-opacity=".15"/><stop offset="1" stop-color="#fff" stop-opacity=".45"/></linearGradient>
+                        <linearGradient id="lkBowl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#67E8F9"/></linearGradient>
+                    </defs>
+                    <rect x="16" y="16" width="480" height="480" rx="112" fill="url(#lkBg)"/>
+                    <rect x="16" y="16" width="480" height="480" rx="112" fill="url(#lkGlow)"/>
+                    <rect x="17.5" y="17.5" width="477" height="477" rx="110.5" fill="none" stroke="url(#lkEdge)" stroke-width="6"/>
+                    <rect x="96" y="108" width="248" height="60" rx="18" fill="#fff"/>
+                    <rect x="186" y="108" width="60" height="300" rx="18" fill="#fff"/>
+                    <path d="M246 222H316A52 52 0 0 1 316 326H246" fill="none" stroke="url(#lkBowl)" stroke-width="56"/>
+                </svg>
+            <h3 id="lockTitle">এডমিন প্যানেল লক করা</h3>
+            <p id="lockHint" class="muted">চালু করতে আপনার PIN দিন</p>
+            <input id="lockPin" class="pin-input" type="password" inputmode="numeric" autocomplete="current-password" maxlength="8" placeholder="••••" aria-label="PIN">
+            <input id="lockPin2" class="pin-input" type="password" inputmode="numeric" maxlength="8" placeholder="আবার দিন" aria-label="PIN আবার" style="display:none">
+            <div id="lockError" style="color: var(--danger); font-size: 13px; min-height: 18px; margin-bottom: 8px;"></div>
+            <button type="submit" class="btn btn-purple" style="width:100%; justify-content:center; min-height:46px;"><i class="fa-solid fa-unlock-keyhole"></i> প্রবেশ করুন</button>
+        </form>
+    </div>
+
+    <!-- Kora edit modal -->
+    <div id="koraEditModal" class="overlay" role="dialog" aria-modal="true">
+        <form class="modal" onsubmit="saveKoraEdit(event)">
+            <h3><i class="fa-solid fa-pen-to-square" style="color: var(--accent-2)"></i> Kora পোস্ট এডিট</h3>
+            <input type="hidden" id="editKoraId">
+            <label for="editKoraTitle">শিরোনাম</label><input id="editKoraTitle" required>
+            <label for="editKoraBadge">ট্যাগ</label><input id="editKoraBadge">
+            <label for="editKoraMessage">মেসেজ</label><textarea id="editKoraMessage" required style="height:120px"></textarea>
+            <label for="editKoraImage">নতুন ছবি (ঐচ্ছিক)</label><input type="file" id="editKoraImage" accept="image/*">
+            <div class="switch-row"><div><strong>বর্তমান ছবি সরান</strong></div><label class="switch"><input type="checkbox" id="editKoraRemoveImg"><span class="slider"></span></label></div>
+            <div style="display:flex; gap:8px; justify-content:flex-end;">
+                <button type="button" class="btn btn-ghost" onclick="closeModal('koraEditModal')">বাতিল</button>
+                <button type="submit" class="btn btn-purple"><i class="fa-solid fa-floppy-disk"></i> সেভ করুন</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Command palette -->
+    <div id="paletteOverlay" class="overlay" role="dialog" aria-modal="true" aria-label="দ্রুত কমান্ড">
+        <div class="modal palette">
+            <input id="paletteInput" placeholder="কোথায় যাবেন বা কী করবেন? (যেমন: মেইনটেন্যান্স, ব্যাকআপ)" oninput="palSel=0; renderPalette()">
+            <div id="paletteList" class="palette-list"></div>
+        </div>
+    </div>
 
     <!-- Sidebar Navigation -->
     <aside class="sidebar">
         <div class="brand-box">
-            <div class="brand-logo"><i class="fa-solid fa-bolt"></i></div>
+            <svg class="brand-logo" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <defs>
+                        <linearGradient id="sbBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4F46E5"/><stop offset=".45" stop-color="#7C3AED"/><stop offset=".8" stop-color="#A21CAF"/><stop offset="1" stop-color="#DB2777"/></linearGradient>
+                        <radialGradient id="sbGlow" cx=".25" cy=".15" r=".9"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset=".5" stop-color="#fff" stop-opacity=".06"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+                        <linearGradient id="sbEdge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".5" stop-color="#fff" stop-opacity=".15"/><stop offset="1" stop-color="#fff" stop-opacity=".45"/></linearGradient>
+                        <linearGradient id="sbBowl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#67E8F9"/></linearGradient>
+                    </defs>
+                    <rect x="16" y="16" width="480" height="480" rx="112" fill="url(#sbBg)"/>
+                    <rect x="16" y="16" width="480" height="480" rx="112" fill="url(#sbGlow)"/>
+                    <rect x="17.5" y="17.5" width="477" height="477" rx="110.5" fill="none" stroke="url(#sbEdge)" stroke-width="6"/>
+                    <rect x="96" y="108" width="248" height="60" rx="18" fill="#fff"/>
+                    <rect x="186" y="108" width="60" height="300" rx="18" fill="#fff"/>
+                    <path d="M246 222H316A52 52 0 0 1 316 326H246" fill="none" stroke="url(#sbBowl)" stroke-width="56"/>
+                </svg>
             <div>
-                <h2>ToolsPulse</h2>
+                <h2>Tools<span class="pulse">Pulse</span></h2>
                 <small>Master Control Hub</small>
             </div>
         </div>
 
-        <button class="nav-btn active" onclick="switchTab('dashboard', this)">
+        <div class="nav-group">ওভারভিউ</div>
+        <button class="nav-btn active" data-tab="dashboard" onclick="switchTab('dashboard', this)">
             <i class="fa-solid fa-chart-line"></i> ড্যাশবোর্ড ও লাইভ লগ
         </button>
-        <button class="nav-btn" onclick="switchTab('kora-admin', this)">
+        <button class="nav-btn" data-tab="kora-admin" onclick="switchTab('kora-admin', this)">
             <i class="fa-solid fa-robot"></i> Kora এআই পোস্ট ম্যানেজার
         </button>
-        <button class="nav-btn" onclick="switchTab('revenue', this)">
+        <button class="nav-btn" data-tab="site-control" onclick="switchTab('site-control', this)">
+            <i class="fa-solid fa-globe"></i> সাইট কন্ট্রোল <span class="badge badge-pin" style="margin-left:auto">নতুন</span>
+        </button>
+        <div class="nav-group">আয় ও ইউজার</div>
+        <button class="nav-btn" data-tab="revenue" onclick="switchTab('revenue', this)">
             <i class="fa-solid fa-sack-dollar"></i> এড রিভিনিউ / ইনকাম ট্র্যাকার
         </button>
-        <button class="nav-btn" onclick="switchTab('users', this)">
+        <button class="nav-btn" data-tab="users" onclick="switchTab('users', this)">
             <i class="fa-solid fa-users"></i> ইউজার লিস্ট ও ব্লক কন্ট্রোল
         </button>
-        <button class="nav-btn" onclick="switchTab('ads', this)">
+        <button class="nav-btn" data-tab="ads" onclick="switchTab('ads', this)">
             <i class="fa-solid fa-rectangle-ad"></i> বিজ্ঞাপন সেটআপ (৩টি স্পেস)
         </button>
-        <button class="nav-btn" onclick="switchTab('protection', this)">
+        <div class="nav-group">নিরাপত্তা ও সিস্টেম</div>
+        <button class="nav-btn" data-tab="protection" onclick="switchTab('protection', this)">
             <i class="fa-solid fa-shield-halved"></i> এড স্প্যাম প্রটেকশন রুলস
         </button>
-        <button class="nav-btn" onclick="switchTab('tools', this)">
+        <button class="nav-btn" data-tab="tools" onclick="switchTab('tools', this)">
             <i class="fa-solid fa-screwdriver-wrench"></i> ইঞ্জিন টুলস সুইচ
         </button>
-        <button class="nav-btn" onclick="switchTab('settings', this)">
-            <i class="fa-solid fa-sliders"></i> গ্লোবাল কাউন্টার ও ব্যাকআপ
+        <button class="nav-btn" data-tab="settings" onclick="switchTab('settings', this)">
+            <i class="fa-solid fa-sliders"></i> কাউন্টার, ব্যাকআপ ও নিরাপত্তা
         </button>
+        <div class="sidebar-foot">
+            <button class="nav-btn" onclick="openPalette()"><i class="fa-solid fa-magnifying-glass"></i> দ্রুত কমান্ড <span class="kbd">Ctrl K</span></button>
+            <button class="nav-btn" onclick="window.open('index.html?admin-preview=1', '_blank')"><i class="fa-solid fa-arrow-up-right-from-square"></i> সাইট দেখুন</button>
+            <button class="nav-btn" onclick="showLock()"><i class="fa-solid fa-lock"></i> লক করুন</button>
+        </div>
     </aside>
 
     <!-- Main Workspace -->
@@ -323,6 +404,7 @@
                     <span class="dot-pulse"></span>
                     <span>Live Sync Active — সর্বশেষ আপডেট: <strong id="lastSyncTime">এখনই</strong></span>
                 </div>
+                <div class="live-pill clock-pill"><i class="fa-regular fa-clock"></i> <span id="liveClock"></span></div>
             </div>
             <div class="header-actions">
                 <button class="btn btn-ghost" onclick="syncAllData(true)">
@@ -368,6 +450,16 @@
                     <div class="sub-meta">Kora AI Agent আপডেট পোস্ট</div>
                 </div>
                 <div class="stat-card">
+                    <h4>টুল ব্যবহার (মোট)</h4>
+                    <div class="number" id="statToolRuns" style="color: #f9a8d4;">0</div>
+                    <div class="sub-meta">সাইট থেকে লাইভ হিসাব</div>
+                </div>
+                <div class="stat-card">
+                    <h4>সাইট মোড</h4>
+                    <div class="number" id="statSiteMode" style="color: var(--success);">Live</div>
+                    <div class="sub-meta">মেইনটেন্যান্স সুইচ: সাইট কন্ট্রোল</div>
+                </div>
+                <div class="stat-card">
                     <h4>ব্লকড ইউজার সংখ্যা</h4>
                     <div class="number" id="statBlockedUsers" style="color: var(--danger);">0</div>
                     <div class="sub-meta" id="statAdStatus">Active Protection</div>
@@ -375,17 +467,42 @@
             </div>
 
             <div class="card">
-                <h3><span><i class="fa-solid fa-chart-area"></i> ইউজার গ্রোথ ও ইনকাম ট্র্যাকিং গ্রাফ</span></h3>
-                <canvas id="analyticsChart" style="max-height: 260px;"></canvas>
+                <h3><span><i class="fa-solid fa-bolt"></i> দ্রুত অ্যাকশন</span></h3>
+                <div class="quick-grid">
+                    <button class="btn btn-ghost quick-btn" onclick="quickToggleMaintenance()"><i class="fa-solid fa-person-digging" style="color:var(--warning)"></i> <span id="quickMaintLabel">মেইনটেন্যান্স চালু করুন</span></button>
+                    <button class="btn btn-ghost quick-btn" onclick="goTab('kora-admin'); setTimeout(()=>document.getElementById('adminKoraTitle').focus(),200)"><i class="fa-solid fa-robot" style="color:var(--accent-2)"></i> নতুন Kora পোস্ট</button>
+                    <button class="btn btn-ghost quick-btn" onclick="goTab('site-control')"><i class="fa-solid fa-bullhorn" style="color:#f9a8d4"></i> ঘোষণা ব্যানার</button>
+                    <button class="btn btn-ghost quick-btn" onclick="goTab('tools')"><i class="fa-solid fa-toggle-on" style="color:var(--success)"></i> টুল চালু/বন্ধ</button>
+                    <button class="btn btn-ghost quick-btn" onclick="exportBackupJson()"><i class="fa-solid fa-download" style="color:var(--accent)"></i> ব্যাকআপ নিন</button>
+                    <button class="btn btn-ghost quick-btn" onclick="openPalette()"><i class="fa-solid fa-magnifying-glass" style="color:#e0e7ff"></i> দ্রুত কমান্ড (Ctrl K)</button>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="card">
+                    <h3><span><i class="fa-solid fa-chart-area"></i> ইউজার গ্রোথ ও ইনকাম ট্র্যাকিং গ্রাফ</span></h3>
+                    <canvas id="analyticsChart" style="max-height: 260px;"></canvas>
+                </div>
+                <div class="card">
+                    <h3><span><i class="fa-solid fa-ranking-star"></i> সবচেয়ে বেশি ব্যবহৃত টুল</span>
+                        <button class="btn btn-ghost btn-sm" onclick="resetToolUsage()"><i class="fa-solid fa-rotate-left"></i> রিসেট</button></h3>
+                    <div style="height: 260px;"><canvas id="usageChart"></canvas></div>
+                </div>
             </div>
 
             <div class="card">
                 <h3>
                     <span><i class="fa-solid fa-clock-rotate-left"></i> রিয়েল-টাইম অ্যাক্টিভিটি ও টুল ব্যবহারের লগ</span>
+                    <span style="display:flex; gap:6px; flex-wrap:wrap;">
+                        <button class="btn btn-ghost btn-sm" onclick="exportLogsCSV()"><i class="fa-solid fa-file-csv"></i> CSV</button>
                     <button class="btn btn-ghost" onclick="clearActivityLogs()" style="padding: 6px 12px; font-size: 11.5px;">
                         <i class="fa-solid fa-trash"></i> লগ ক্লিয়ার
                     </button>
+                    </span>
                 </h3>
+                <div class="toolbar">
+                    <select id="logFilter" aria-label="লগ ফিল্টার" onchange="renderActivityLogs()"><option value="all">সব ক্যাটাগরি</option></select>
+                </div>
                 <div class="table-wrap">
                     <table>
                         <thead>
@@ -427,6 +544,52 @@
             </div>
         </section>
 
+        <!-- নতুন: সাইট কন্ট্রোল -->
+        <section id="site-control" class="tab-content">
+            <div class="grid-2">
+                <div class="card">
+                    <h3><span><i class="fa-solid fa-person-digging"></i> মেইনটেন্যান্স মোড</span></h3>
+                    <p class="muted">চালু করলে ভিজিটররা টুলের বদলে নিচের নোটিশটা দেখবে। এডমিন প্যানেল খোলা থাকবে।</p>
+                    <form onsubmit="saveMaintenance(event)">
+                        <div class="switch-row"><div><strong>মেইনটেন্যান্স মোড</strong><small>সাইট সাময়িকভাবে বন্ধ</small></div>
+                            <label class="switch"><input type="checkbox" id="scMaint"><span class="slider"></span></label></div>
+                        <label for="scMaintMsg">ভিজিটরদের জন্য বার্তা</label>
+                        <textarea id="scMaintMsg"></textarea>
+                        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> সেভ করুন</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <h3><span><i class="fa-solid fa-bullhorn"></i> ঘোষণা ব্যানার</span></h3>
+                    <div id="bannerPreview" class="banner-preview" style="display:none"></div>
+                    <form onsubmit="saveBanner(event)">
+                        <label for="scBannerText">ব্যানারের লেখা (খালি রাখলে লুকানো)</label>
+                        <input id="scBannerText" oninput="updateBannerPreview()" placeholder="যেমন: Kora AI Agent v2.0 এখন লাইভ — বিশেষ অফার চলছে!">
+                        <div class="grid-2" style="gap: 0 14px;">
+                            <div><label for="scBannerStyle">রং</label>
+                                <select id="scBannerStyle" onchange="updateBannerPreview()"><option value="promo">বেগুনি-গোলাপি (অফার)</option><option value="info">নীল (তথ্য)</option><option value="success">সবুজ (সাফল্য)</option><option value="warning">কমলা (সতর্কতা)</option></select></div>
+                            <div><label for="scBannerLink">ক্লিক করলে লিংক (ঐচ্ছিক)</label><input id="scBannerLink" type="url" placeholder="https://toolspulse.net/#kora-section"></div>
+                        </div>
+                        <button type="submit" class="btn btn-purple"><i class="fa-solid fa-floppy-disk"></i> ব্যানার সেভ করুন</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3><span><i class="fa-solid fa-robot"></i> Kora চ্যাট ও ভয়েস কন্ট্রোল</span></h3>
+                <form onsubmit="saveKoraSettings(event)">
+                    <div class="grid-2" style="gap: 0 14px;">
+                        <div class="switch-row"><div><strong>লাইভ চ্যাট</strong><small>Kora চ্যাট বক্স দেখাবে</small></div><label class="switch"><input type="checkbox" id="scKoraChat"><span class="slider"></span></label></div>
+                        <div class="switch-row"><div><strong>ভয়েস কমান্ড</strong><small>মাইক বাটন চালু</small></div><label class="switch"><input type="checkbox" id="scKoraVoice"><span class="slider"></span></label></div>
+                        <div class="switch-row"><div><strong>ভাসমান মাইক বাটন</strong><small>পাতার কোণের বাটন</small></div><label class="switch"><input type="checkbox" id="scKoraFab"><span class="slider"></span></label></div>
+                    </div>
+                    <label for="scKoraWelcome">Kora-র স্বাগত বার্তা (খালি রাখলে আগেরটাই)</label>
+                    <input id="scKoraWelcome" placeholder="যেমন: স্বাগতম! আজ ১০% ছাড়ে Kora Pro নিন — কোন টুল লাগবে বলুন।">
+                    <button type="submit" class="btn btn-purple"><i class="fa-solid fa-floppy-disk"></i> Kora সেটিং সেভ করুন</button>
+                </form>
+            </div>
+        </section>
+
         <!-- ৩. এড রিভিনিউ / ইনকাম ট্র্যাকার ট্যাব -->
         <section id="revenue" class="tab-content">
             <div class="card">
@@ -453,7 +616,17 @@
         <!-- ৪. ইউজার লিস্ট ও ব্লক ম্যানেজমেন্ট -->
         <section id="users" class="tab-content">
             <div class="card">
-                <h3><span><i class="fa-solid fa-users-gear"></i> নিবন্ধিত ও ভিজিটর ইউজারদের তালিকা</span></h3>
+                <h3><span><i class="fa-solid fa-users-gear"></i> নিবন্ধিত ও ভিজিটর ইউজারদের তালিকা</span>
+                    <span class="badge badge-off" id="userCount"></span></h3>
+                <div class="toolbar">
+                    <input id="userSearch" type="search" placeholder="ID, IP বা তারিখ দিয়ে খুঁজুন..." oninput="renderUserTable()" aria-label="ইউজার খুঁজুন">
+                    <select id="userFilter" onchange="renderUserTable()" aria-label="স্ট্যাটাস ফিল্টার"><option value="all">সব স্ট্যাটাস</option><option value="Active">Active</option><option value="Blocked">Blocked</option></select>
+                    <button class="btn btn-ghost" onclick="exportUsersCSV()"><i class="fa-solid fa-file-csv"></i> CSV ডাউনলোড</button>
+                </div>
+                <form class="toolbar" onsubmit="addUser(event)">
+                    <input id="newUserIp" placeholder="নতুন ইউজার: IP / ডিভাইস (যেমন 103.10.2.4 (Android))" aria-label="নতুন ইউজার">
+                    <button type="submit" class="btn btn-success"><i class="fa-solid fa-user-plus"></i> ইউজার যোগ করুন</button>
+                </form>
                 <div class="table-wrap">
                     <table>
                         <thead>
@@ -523,13 +696,33 @@
         <!-- ৭. ইঞ্জিন টুলস কন্ট্রোল -->
         <section id="tools" class="tab-content">
             <div class="card">
-                <h3><span><i class="fa-solid fa-screwdriver-wrench"></i> ToolsPulse Engine Tools Switch</span></h3>
+                <h3><span><i class="fa-solid fa-screwdriver-wrench"></i> ToolsPulse Engine Tools Switch</span>
+                    <span style="display:flex; gap:6px;">
+                        <button class="btn btn-success btn-sm" onclick="bulkTools(true)"><i class="fa-solid fa-toggle-on"></i> সব চালু</button>
+                        <button class="btn btn-danger btn-sm" onclick="bulkTools(false)"><i class="fa-solid fa-toggle-off"></i> সব বন্ধ</button>
+                    </span></h3>
+                <p class="muted">বন্ধ করা টুল সাইটের টুল তালিকা থেকে লুকিয়ে যায়, ভয়েস কমান্ডেও খোলে না। প্রতিটি কার্ডে দেখাচ্ছে টুলটা কতবার ব্যবহার হয়েছে।</p>
                 <div class="tools-grid" id="toolsGrid"></div>
             </div>
         </section>
 
         <!-- ৮. গ্লোবাল কাউন্টার ও ব্যাকআপ সেটিংস -->
         <section id="settings" class="tab-content">
+            <div class="card">
+                <h3><span><i class="fa-solid fa-key"></i> এডমিন PIN ও অটো-লক</span></h3>
+                <form onsubmit="changePin(event)">
+                    <div class="grid-2" style="gap: 0 14px;">
+                        <div><label for="secOldPin">বর্তমান PIN</label><input id="secOldPin" type="password" inputmode="numeric" maxlength="8" autocomplete="current-password"></div>
+                        <div><label for="secNewPin">নতুন PIN (৪–৮ অঙ্ক)</label><input id="secNewPin" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password"></div>
+                    </div>
+                    <label for="secIdle">কত মিনিট কিছু না করলে অটো-লক হবে (০ = বন্ধ)</label>
+                    <input id="secIdle" type="number" min="0" max="240" value="15">
+                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                        <button type="submit" class="btn btn-purple"><i class="fa-solid fa-floppy-disk"></i> PIN পরিবর্তন করুন</button>
+                        <button type="button" class="btn btn-ghost" onclick="saveIdleOnly()"><i class="fa-regular fa-clock"></i> শুধু অটো-লক সেভ</button>
+                    </div>
+                </form>
+            </div>
             <div class="card">
                 <h3><span><i class="fa-solid fa-database"></i> Daily & Total Visitor Counter Management</span></h3>
                 <label>Set Today's Daily Visitors Count:</label>
@@ -1147,6 +1340,397 @@
 
             syncAllData(true);
             setInterval(() => syncAllData(false), 3000);
+        };
+    </script>
+
+    <!-- ===================== NEW CONTROL FEATURES ===================== -->
+    <script>
+        /* ---------- Toasts (replace blocking alert boxes) ---------- */
+        function toast(msg, type = 'info') {
+            const host = document.getElementById('toastHost');
+            if (!host) return;
+            const colors = { info: '#a78bfa', success: '#34d399', error: '#f87171', warn: '#fbbf24' };
+            const el = document.createElement('div');
+            el.className = 'toast';
+            el.style.borderLeftColor = colors[type] || colors.info;
+            el.textContent = msg;
+            host.appendChild(el);
+            setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .3s'; }, 2800);
+            setTimeout(() => el.remove(), 3200);
+        }
+        window.alert = (msg) => toast(String(msg), /ত্রুটি|সঠিক|error/i.test(msg) ? 'error' : 'success');
+
+        function readJSON(key, fallback) { try { const v = JSON.parse(localStorage.getItem(key) || 'null'); return v ?? fallback; } catch (e) { return fallback; } }
+        function writeJSON(key, val) { localStorage.setItem(key, JSON.stringify(val)); notifyLiveUpdate(key); }
+
+        /* ---------- Live clock ---------- */
+        function tickClock() {
+            const el = document.getElementById('liveClock');
+            if (el) el.textContent = new Date().toLocaleString('bn-BD', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        }
+        setInterval(tickClock, 1000);
+
+        /* ---------- PIN lock (browser-side, see note in README) ---------- */
+        async function sha256(text) {
+            const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('toolspulse::' + text));
+            return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+        let lockIdleTimer = null;
+        function getSecurity() { return readJSON('toolspulse_admin_security', { idleMinutes: 15 }); }
+        function showLock() {
+            const hasPin = !!localStorage.getItem('toolspulse_admin_pin');
+            document.getElementById('lockTitle').textContent = hasPin ? 'এডমিন প্যানেল লক করা' : 'নতুন এডমিন PIN সেট করুন';
+            document.getElementById('lockHint').textContent = hasPin ? 'চালু করতে আপনার PIN দিন' : 'প্রথমবার: কমপক্ষে ৪ অঙ্কের একটা PIN দিন, আবার মনে রাখুন';
+            document.getElementById('lockPin2').style.display = hasPin ? 'none' : 'block';
+            document.getElementById('lockScreen').classList.add('show');
+            sessionStorage.removeItem('toolspulse_admin_unlocked');
+            setTimeout(() => document.getElementById('lockPin').focus(), 50);
+        }
+        async function submitLock(e) {
+            e.preventDefault();
+            const pin = document.getElementById('lockPin').value.trim();
+            const pin2 = document.getElementById('lockPin2').value.trim();
+            const stored = localStorage.getItem('toolspulse_admin_pin');
+            const errEl = document.getElementById('lockError');
+            errEl.textContent = '';
+            if (!/^\d{4,8}$/.test(pin)) { errEl.textContent = 'PIN হবে ৪–৮ অঙ্কের সংখ্যা।'; return; }
+            if (!stored) {
+                if (pin !== pin2) { errEl.textContent = 'দুটো PIN মেলেনি।'; return; }
+                localStorage.setItem('toolspulse_admin_pin', await sha256(pin));
+                appendActivityLog('Security', 'নতুন এডমিন PIN সেট করা হয়েছে।');
+            } else if (await sha256(pin) !== stored) {
+                errEl.textContent = 'ভুল PIN। আবার চেষ্টা করুন।';
+                document.getElementById('lockPin').value = '';
+                return;
+            }
+            sessionStorage.setItem('toolspulse_admin_unlocked', '1');
+            document.getElementById('lockPin').value = ''; document.getElementById('lockPin2').value = '';
+            document.getElementById('lockScreen').classList.remove('show');
+            resetIdle();
+            toast('স্বাগতম! এডমিন প্যানেল খোলা হয়েছে।', 'success');
+        }
+        function resetIdle() {
+            clearTimeout(lockIdleTimer);
+            const mins = parseInt(getSecurity().idleMinutes, 10) || 0;
+            if (mins > 0 && sessionStorage.getItem('toolspulse_admin_unlocked')) lockIdleTimer = setTimeout(showLock, mins * 60000);
+        }
+        ['click', 'keydown', 'mousemove', 'touchstart'].forEach(ev => document.addEventListener(ev, () => { if (!document.getElementById('lockScreen').classList.contains('show')) resetIdle(); }, { passive: true }));
+
+        async function changePin(e) {
+            e.preventDefault();
+            const oldPin = document.getElementById('secOldPin').value.trim();
+            const newPin = document.getElementById('secNewPin').value.trim();
+            const stored = localStorage.getItem('toolspulse_admin_pin');
+            if (stored && await sha256(oldPin) !== stored) return toast('পুরনো PIN ভুল।', 'error');
+            if (!/^\d{4,8}$/.test(newPin)) return toast('নতুন PIN হবে ৪–৮ অঙ্কের সংখ্যা।', 'error');
+            localStorage.setItem('toolspulse_admin_pin', await sha256(newPin));
+            const idle = Math.max(0, parseInt(document.getElementById('secIdle').value, 10) || 0);
+            localStorage.setItem('toolspulse_admin_security', JSON.stringify({ idleMinutes: idle }));
+            e.target.reset(); document.getElementById('secIdle').value = idle;
+            appendActivityLog('Security', `PIN পরিবর্তন হয়েছে, অটো-লক ${idle || 'বন্ধ'}${idle ? ' মিনিট' : ''}।`);
+            toast('নিরাপত্তা সেটিং সেভ হয়েছে।', 'success');
+            resetIdle();
+        }
+        function saveIdleOnly() {
+            const idle = Math.max(0, parseInt(document.getElementById('secIdle').value, 10) || 0);
+            localStorage.setItem('toolspulse_admin_security', JSON.stringify({ idleMinutes: idle }));
+            toast(`অটো-লক: ${idle ? idle + ' মিনিট' : 'বন্ধ'}`, 'success'); resetIdle();
+        }
+
+        /* ---------- Site control: maintenance, banner, Kora toggles ---------- */
+        const SITE_DEFAULTS = {
+            maintenance: { on: false, message: 'সাইটে রক্ষণাবেক্ষণের কাজ চলছে। কিছুক্ষণ পর আবার আসুন।' },
+            bannerStyle: { style: 'promo', link: '' },
+            kora: { chat: true, voice: true, fab: true, welcome: '' }
+        };
+        const BANNER_STYLES = {
+            promo: 'linear-gradient(90deg,#7c3aed,#db2777)', info: 'linear-gradient(90deg,#2563eb,#0891b2)',
+            success: 'linear-gradient(90deg,#059669,#10b981)', warning: 'linear-gradient(90deg,#d97706,#f59e0b)'
+        };
+        function loadSiteControl() {
+            const m = readJSON('toolspulse_maintenance', SITE_DEFAULTS.maintenance);
+            const b = readJSON('toolspulse_site_banner_style', SITE_DEFAULTS.bannerStyle);
+            const k = Object.assign({}, SITE_DEFAULTS.kora, readJSON('toolspulse_kora_settings', {}));
+            const set = (id, prop, v) => { const el = document.getElementById(id); if (el && document.activeElement !== el) el[prop] = v; };
+            set('scMaint', 'checked', !!m.on); set('scMaintMsg', 'value', m.message || '');
+            set('scBannerText', 'value', localStorage.getItem('toolspulse_site_banner') || '');
+            set('scBannerStyle', 'value', b.style || 'promo'); set('scBannerLink', 'value', b.link || '');
+            set('scKoraChat', 'checked', k.chat !== false); set('scKoraVoice', 'checked', k.voice !== false);
+            set('scKoraFab', 'checked', k.fab !== false); set('scKoraWelcome', 'value', k.welcome || '');
+            const sec = getSecurity(); set('secIdle', 'value', sec.idleMinutes ?? 15);
+            updateBannerPreview();
+            const st = document.getElementById('statSiteMode');
+            if (st) { st.textContent = m.on ? 'Maintenance' : 'Live'; st.style.color = m.on ? 'var(--warning)' : 'var(--success)'; }
+            const qm = document.getElementById('quickMaintLabel'); if (qm) qm.textContent = m.on ? 'মেইনটেন্যান্স বন্ধ করুন' : 'মেইনটেন্যান্স চালু করুন';
+        }
+        function updateBannerPreview() {
+            const p = document.getElementById('bannerPreview'); if (!p) return;
+            const t = (document.getElementById('scBannerText')?.value || '').trim();
+            const s = document.getElementById('scBannerStyle')?.value || 'promo';
+            p.style.background = BANNER_STYLES[s]; p.style.display = t ? 'flex' : 'none';
+            p.innerHTML = `<i class="fa-solid fa-bullhorn"></i> ${escapeHtml(t)}`;
+        }
+        function saveMaintenance(e) {
+            e && e.preventDefault();
+            const on = document.getElementById('scMaint').checked;
+            const message = document.getElementById('scMaintMsg').value.trim() || SITE_DEFAULTS.maintenance.message;
+            writeJSON('toolspulse_maintenance', { on, message });
+            appendActivityLog('Site Mode', on ? 'মেইনটেন্যান্স মোড চালু করা হয়েছে।' : 'সাইট আবার লাইভ করা হয়েছে।');
+            loadSiteControl(); toast(on ? 'মেইনটেন্যান্স মোড চালু — ভিজিটররা নোটিশ দেখবে।' : 'সাইট এখন লাইভ।', on ? 'warn' : 'success');
+        }
+        function quickToggleMaintenance() {
+            const m = readJSON('toolspulse_maintenance', SITE_DEFAULTS.maintenance);
+            document.getElementById('scMaint').checked = !m.on;
+            document.getElementById('scMaintMsg').value = m.message || SITE_DEFAULTS.maintenance.message;
+            saveMaintenance();
+        }
+        function saveBanner(e) {
+            e.preventDefault();
+            const text = document.getElementById('scBannerText').value.trim();
+            localStorage.setItem('toolspulse_site_banner', text);
+            writeJSON('toolspulse_site_banner_style', { style: document.getElementById('scBannerStyle').value, link: document.getElementById('scBannerLink').value.trim() });
+            const legacy = document.getElementById('siteBannerInput'); if (legacy) legacy.value = text;
+            appendActivityLog('Banner', text ? `ঘোষণা ব্যানার আপডেট: "${text}"` : 'ঘোষণা ব্যানার লুকানো হয়েছে।');
+            toast(text ? 'ব্যানার সাইটে দেখাচ্ছে।' : 'ব্যানার লুকানো হয়েছে।', 'success');
+        }
+        function saveKoraSettings(e) {
+            e.preventDefault();
+            const k = {
+                chat: document.getElementById('scKoraChat').checked, voice: document.getElementById('scKoraVoice').checked,
+                fab: document.getElementById('scKoraFab').checked, welcome: document.getElementById('scKoraWelcome').value.trim()
+            };
+            writeJSON('toolspulse_kora_settings', k);
+            appendActivityLog('Kora Settings', `চ্যাট ${k.chat ? 'ON' : 'OFF'}, ভয়েস ${k.voice ? 'ON' : 'OFF'}, ভাসমান মাইক ${k.fab ? 'ON' : 'OFF'}।`);
+            toast('Kora সেটিং সেভ হয়েছে।', 'success');
+        }
+
+        /* ---------- Tools: bulk switch + usage numbers ---------- */
+        function getToolUsage() { return readJSON('toolspulse_tool_usage', {}); }
+        function bulkTools(on) {
+            const state = {}; scriptTools.forEach(t => state[t.key] = on);
+            localStorage.setItem('toolspulse_enabled_tools', JSON.stringify(state));
+            renderTools(); appendActivityLog('Tool Switch', `সব ${scriptTools.length}টি টুল ${on ? 'চালু' : 'বন্ধ'} করা হয়েছে।`);
+            toast(`সব টুল ${on ? 'চালু' : 'বন্ধ'}।`, on ? 'success' : 'warn');
+        }
+        const _origRenderTools = renderTools;
+        renderTools = function () {
+            _origRenderTools();
+            const usage = getToolUsage();
+            document.querySelectorAll('#toolsGrid .tool-card').forEach((card, i) => {
+                const t = scriptTools[i]; if (!t) return;
+                const holder = card.querySelector('div');
+                if (holder && !holder.querySelector('.usage-chip')) {
+                    holder.insertAdjacentHTML('beforeend', `<br><span class="usage-chip"><i class="fa-solid fa-chart-simple" style="color:#a5f3fc!important;margin-right:4px"></i>${(usage[t.key] || 0).toLocaleString('en-US')} বার ব্যবহার</span>`);
+                }
+            });
+            renderUsageChart();
+        };
+
+        let usageChart = null;
+        function renderUsageChart() {
+            const cv = document.getElementById('usageChart'); if (!cv || typeof Chart === 'undefined') return;
+            const usage = getToolUsage();
+            const rows = scriptTools.map(t => ({ name: t.name.replace(' Converter', '').replace(' Tool', ''), v: usage[t.key] || 0 })).sort((a, b) => b.v - a.v).slice(0, 8);
+            const total = Object.values(usage).reduce((a, b) => a + (b || 0), 0);
+            const tEl = document.getElementById('statToolRuns'); if (tEl) tEl.textContent = total.toLocaleString('en-US');
+            const labels = rows.map(r => r.name), data = rows.map(r => r.v);
+            if (usageChart) {
+                if (JSON.stringify(usageChart.data.labels) === JSON.stringify(labels) && JSON.stringify(usageChart.data.datasets[0].data) === JSON.stringify(data)) return;
+                usageChart.data.labels = labels; usageChart.data.datasets[0].data = data; usageChart.update(); return;
+            }
+            usageChart = new Chart(cv.getContext('2d'), {
+                type: 'bar',
+                data: { labels, datasets: [{ label: 'ব্যবহার', data, borderRadius: 8, backgroundColor: 'rgba(167,139,250,.65)', hoverBackgroundColor: 'rgba(244,114,182,.8)' }] },
+                options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
+                    scales: { x: { ticks: { color: '#cbd5e1', precision: 0 }, grid: { color: 'rgba(255,255,255,.08)' } }, y: { ticks: { color: '#e2e8f0' }, grid: { display: false } } } }
+            });
+        }
+        function resetToolUsage() {
+            if (!confirm('সব টুলের ব্যবহার সংখ্যা ০ করবেন?')) return;
+            writeJSON('toolspulse_tool_usage', {}); renderTools(); appendActivityLog('Tool Usage', 'টুল ব্যবহারের হিসাব রিসেট করা হয়েছে।');
+        }
+
+        /* ---------- Users: search, add, delete, CSV ---------- */
+        const _origRenderUserTable = renderUserTable;
+        renderUserTable = function () {
+            _origRenderUserTable();
+            const q = (document.getElementById('userSearch')?.value || '').toLowerCase().trim();
+            const f = document.getElementById('userFilter')?.value || 'all';
+            document.querySelectorAll('#userTableBody tr').forEach((tr, i) => {
+                const u = usersList[i]; if (!u) return;
+                const hit = (!q || `${u.id} ${u.ip} ${u.joinDate}`.toLowerCase().includes(q)) && (f === 'all' || u.status === f);
+                tr.style.display = hit ? '' : 'none';
+                const cell = tr.lastElementChild;
+                if (cell && !cell.querySelector('.del-user')) {
+                    cell.insertAdjacentHTML('beforeend', ` <button class="btn btn-ghost btn-sm del-user" title="মুছুন" onclick="deleteUser('${escapeHtml(u.id)}')"><i class="fa-solid fa-trash"></i></button>`);
+                }
+            });
+            const c = document.getElementById('userCount'); if (c) c.textContent = `${usersList.length} জন`;
+        };
+        function addUser(e) {
+            e.preventDefault();
+            const ip = document.getElementById('newUserIp').value.trim();
+            if (!ip) return;
+            const nextNum = usersList.reduce((m, u) => Math.max(m, parseInt(String(u.id).replace(/\D/g, ''), 10) || 0), 100) + 1;
+            const u = { id: `USR-${nextNum}`, ip, joinDate: getTodayKey(), clicks: 0, status: 'Active' };
+            usersList.push(u); localStorage.setItem('toolspulse_users_list', JSON.stringify(usersList));
+            e.target.reset(); renderUserTable(); appendActivityLog('User Control', `নতুন ইউজার ${u.id} যোগ হয়েছে।`); toast(`${u.id} যোগ হয়েছে।`, 'success');
+        }
+        function deleteUser(id) {
+            if (!confirm(`${id} মুছে ফেলবেন?`)) return;
+            usersList = usersList.filter(u => u.id !== id); localStorage.setItem('toolspulse_users_list', JSON.stringify(usersList));
+            renderUserTable(); appendActivityLog('User Control', `${id} মুছে ফেলা হয়েছে।`);
+        }
+        function downloadCSV(rows, name) {
+            const csv = '﻿' + rows.map(r => r.map(c => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+            const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+            a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        }
+        function exportUsersCSV() { downloadCSV([['User ID', 'IP / Device', 'Join Date', 'Ad Clicks', 'Status'], ...usersList.map(u => [u.id, u.ip, u.joinDate, u.clicks, u.status])], `toolspulse-users-${getTodayKey()}.csv`); }
+
+        /* ---------- Logs: category filter + CSV ---------- */
+        const _origRenderActivityLogs = renderActivityLogs;
+        renderActivityLogs = function () {
+            _origRenderActivityLogs();
+            const logs = readJSON('toolspulse_activity_logs', []);
+            const sel = document.getElementById('logFilter');
+            if (sel) {
+                const cats = [...new Set(logs.map(l => l.category))];
+                const cur = sel.value;
+                const opts = ['all', ...cats];
+                if (sel.options.length !== opts.length) sel.innerHTML = opts.map(c => `<option value="${escapeHtml(c)}">${c === 'all' ? 'সব ক্যাটাগরি' : escapeHtml(c)}</option>`).join('');
+                sel.value = opts.includes(cur) ? cur : 'all';
+                const f = sel.value;
+                document.querySelectorAll('#activityLogBody tr').forEach((tr, i) => { const l = logs[i]; if (l) tr.style.display = (f === 'all' || l.category === f) ? '' : 'none'; });
+            }
+        };
+        function exportLogsCSV() { downloadCSV([['Time', 'Category', 'Detail'], ...readJSON('toolspulse_activity_logs', []).map(l => [l.time, l.category, l.detail])], `toolspulse-logs-${getTodayKey()}.csv`); }
+
+        /* ---------- Kora posts: edit + pin ---------- */
+        const _origRenderAdminKora = renderAdminKoraPosts;
+        renderAdminKoraPosts = function () {
+            _origRenderAdminKora();
+            const posts = readJSON('toolspulse_kora_posts', []);
+            document.querySelectorAll('#adminKoraFeed .kora-admin-item').forEach((item, i) => {
+                const p = posts[i]; if (!p) return;
+                const del = item.querySelector('.btn-danger');
+                if (del && !item.querySelector('.kora-actions')) {
+                    const wrap = document.createElement('div'); wrap.className = 'kora-actions';
+                    del.parentNode.insertBefore(wrap, del);
+                    wrap.innerHTML = `<button type="button" class="btn btn-ghost btn-sm" onclick="pinKoraPost('${p.id}')"><i class="fa-solid fa-thumbtack"></i> ${p.pinned ? 'আনপিন' : 'পিন'}</button>
+                                      <button type="button" class="btn btn-primary btn-sm" onclick="openKoraEdit('${p.id}')"><i class="fa-solid fa-pen"></i> এডিট</button>`;
+                    del.style.alignSelf = 'auto'; wrap.appendChild(del);
+                    if (p.pinned) item.querySelector('.badge')?.insertAdjacentHTML('afterend', ' <span class="badge badge-pin"><i class="fa-solid fa-thumbtack"></i> Pinned</span>');
+                }
+            });
+        };
+        function pinKoraPost(id) {
+            let posts = readJSON('toolspulse_kora_posts', []);
+            const p = posts.find(x => x.id === id); if (!p) return;
+            p.pinned = !p.pinned;
+            posts = [...posts.filter(x => x.pinned), ...posts.filter(x => !x.pinned)];
+            writeJSON('toolspulse_kora_posts', posts); renderAdminKoraPosts();
+            appendActivityLog('Kora AI Post', `"${p.title}" ${p.pinned ? 'উপরে পিন' : 'আনপিন'} করা হয়েছে।`);
+        }
+        function openKoraEdit(id) {
+            const p = readJSON('toolspulse_kora_posts', []).find(x => x.id === id); if (!p) return;
+            document.getElementById('editKoraId').value = id; document.getElementById('editKoraTitle').value = p.title || '';
+            document.getElementById('editKoraBadge').value = p.badge || ''; document.getElementById('editKoraMessage').value = p.message || '';
+            document.getElementById('editKoraRemoveImg').checked = false;
+            document.getElementById('koraEditModal').classList.add('show');
+        }
+        function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+        function saveKoraEdit(e) {
+            e.preventDefault();
+            const id = document.getElementById('editKoraId').value;
+            const posts = readJSON('toolspulse_kora_posts', []); const p = posts.find(x => x.id === id); if (!p) return;
+            p.title = document.getElementById('editKoraTitle').value.trim() || p.title;
+            p.badge = document.getElementById('editKoraBadge').value.trim() || 'Kora Agent Update';
+            p.message = document.getElementById('editKoraMessage').value.trim() || p.message;
+            const file = document.getElementById('editKoraImage').files[0];
+            const finish = () => { writeJSON('toolspulse_kora_posts', posts); document.getElementById('editKoraImage').value = ''; closeModal('koraEditModal'); renderAdminKoraPosts(); appendActivityLog('Kora AI Post', `পোস্ট এডিট হয়েছে: "${p.title}"`); toast('পোস্ট আপডেট হয়েছে।', 'success'); };
+            if (document.getElementById('editKoraRemoveImg').checked) p.image = '';
+            if (file) { const r = new FileReader(); r.onload = ev => { p.image = ev.target.result; finish(); }; r.readAsDataURL(file); } else finish();
+        }
+
+        /* ---------- Extended backup (adds the new settings) ---------- */
+        const EXTRA_KEYS = ['toolspulse_maintenance', 'toolspulse_site_banner', 'toolspulse_site_banner_style', 'toolspulse_kora_settings', 'toolspulse_tool_usage', 'adProtectionConfig', 'toolspulse_admin_security'];
+        exportBackupJson = function () {
+            // Same backup as before + the new settings under "extra"
+            const backup = {
+                exportedAt: new Date().toISOString(),
+                visitor_count: localStorage.getItem('visitor_count'), totalVisitors: localStorage.getItem('totalVisitors'),
+                toolspulse_daily_count: localStorage.getItem('toolspulse_daily_count'), toolspulse_daily_visitors: getDailyVisitorMap(),
+                adRevenueConfig: readJSON('adRevenueConfig', {}), siteAdsConfig: readJSON('siteAdsConfig', {}),
+                toolspulse_kora_posts: readJSON('toolspulse_kora_posts', []), toolspulse_enabled_tools: getToolsState(),
+                toolspulse_users_list: usersList, toolspulse_activity_logs: readJSON('toolspulse_activity_logs', []),
+                extra: Object.fromEntries(EXTRA_KEYS.map(k => [k, localStorage.getItem(k)]))
+            };
+            const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' }));
+            setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+            a.download = `toolspulse-admin-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click();
+            appendActivityLog('Backup', 'সম্পূর্ণ ব্যাকআপ JSON ডাউনলোড হয়েছে।'); toast('ব্যাকআপ ডাউনলোড হয়েছে।', 'success');
+        };
+        const _origImport = importBackupJson;
+        importBackupJson = function (event) {
+            const file = event.target.files && event.target.files[0];
+            if (file) file.text().then(t => { try { const d = JSON.parse(t); if (d.extra) Object.entries(d.extra).forEach(([k, v]) => { if (v !== null && EXTRA_KEYS.includes(k) && k !== 'toolspulse_admin_security') localStorage.setItem(k, v); }); } catch (e) {} });
+            _origImport(event);
+        };
+
+        /* ---------- Command palette (Ctrl/⌘ + K) ---------- */
+        const PALETTE = [
+            { t: 'ড্যাশবোর্ড', i: 'fa-chart-line', run: () => goTab('dashboard') },
+            { t: 'Kora পোস্ট ম্যানেজার', i: 'fa-robot', run: () => goTab('kora-admin') },
+            { t: 'সাইট কন্ট্রোল (মেইনটেন্যান্স, ব্যানার, Kora)', i: 'fa-globe', run: () => goTab('site-control') },
+            { t: 'আয় ট্র্যাকার', i: 'fa-sack-dollar', run: () => goTab('revenue') },
+            { t: 'ইউজার লিস্ট', i: 'fa-users', run: () => goTab('users') },
+            { t: 'বিজ্ঞাপন সেটআপ', i: 'fa-rectangle-ad', run: () => goTab('ads') },
+            { t: 'স্প্যাম প্রটেকশন', i: 'fa-shield-halved', run: () => goTab('protection') },
+            { t: 'ইঞ্জিন টুলস সুইচ', i: 'fa-screwdriver-wrench', run: () => goTab('tools') },
+            { t: 'কাউন্টার, ব্যাকআপ ও নিরাপত্তা', i: 'fa-sliders', run: () => goTab('settings') },
+            { t: 'মেইনটেন্যান্স মোড চালু/বন্ধ', i: 'fa-person-digging', run: quickToggleMaintenance },
+            { t: 'সব টুল চালু', i: 'fa-toggle-on', run: () => bulkTools(true) },
+            { t: 'ব্যাকআপ JSON ডাউনলোড', i: 'fa-download', run: () => exportBackupJson() },
+            { t: 'ইউজার CSV ডাউনলোড', i: 'fa-file-csv', run: exportUsersCSV },
+            { t: 'এখনই রিফ্রেশ', i: 'fa-rotate', run: () => syncAllData(true) },
+            { t: 'প্যানেল লক করুন', i: 'fa-lock', run: showLock },
+            { t: 'সাইট খুলুন', i: 'fa-arrow-up-right-from-square', run: () => window.open('index.html?admin-preview=1', '_blank') }
+        ];
+        let palSel = 0;
+        function goTab(id) { const btn = document.querySelector(`.nav-btn[data-tab="${id}"]`); switchTab(id, btn); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+        function openPalette() { document.getElementById('paletteOverlay').classList.add('show'); const i = document.getElementById('paletteInput'); i.value = ''; renderPalette(); setTimeout(() => i.focus(), 30); }
+        function renderPalette() {
+            const q = document.getElementById('paletteInput').value.toLowerCase();
+            const items = PALETTE.filter(p => p.t.toLowerCase().includes(q));
+            palSel = Math.min(palSel, Math.max(0, items.length - 1));
+            document.getElementById('paletteList').innerHTML = items.map((p, idx) => `<button type="button" class="palette-item ${idx === palSel ? 'sel' : ''}" data-idx="${PALETTE.indexOf(p)}"><i class="fa-solid ${p.i}"></i>${p.t}</button>`).join('') || '<div class="muted" style="padding:10px">কিছু পাওয়া যায়নি</div>';
+        }
+        document.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); if (!document.getElementById('lockScreen').classList.contains('show')) openPalette(); }
+            if (e.key === 'Escape') { document.querySelectorAll('.overlay.show').forEach(o => { if (o.id !== 'lockScreen') o.classList.remove('show'); }); }
+            if (document.getElementById('paletteOverlay').classList.contains('show')) {
+                const items = [...document.querySelectorAll('#paletteList .palette-item')];
+                if (e.key === 'ArrowDown') { palSel = Math.min(palSel + 1, items.length - 1); renderPalette(); e.preventDefault(); }
+                if (e.key === 'ArrowUp') { palSel = Math.max(palSel - 1, 0); renderPalette(); e.preventDefault(); }
+                if (e.key === 'Enter' && items[palSel]) { e.preventDefault(); items[palSel].click(); }
+            }
+        });
+        document.addEventListener('click', (e) => {
+            const it = e.target.closest('.palette-item');
+            if (it) { closeModal('paletteOverlay'); PALETTE[+it.dataset.idx].run(); }
+            if (e.target.classList.contains('overlay') && e.target.id !== 'lockScreen') e.target.classList.remove('show');
+        });
+
+        /* ---------- Chart look for glass + boot ---------- */
+        const _origOnload = window.onload;
+        window.onload = function () {
+            if (typeof Chart !== 'undefined') { Chart.defaults.color = '#cbd5e1'; Chart.defaults.font.family = "'Segoe UI', sans-serif"; }
+            _origOnload && _origOnload();
+            if (analyticsChart) { analyticsChart.options.plugins.legend.labels.color = '#f1f5f9'; analyticsChart.data.datasets[1].borderColor = '#a78bfa'; analyticsChart.data.datasets[1].backgroundColor = 'rgba(167,139,250,.15)'; analyticsChart.update(); }
+            loadSiteControl(); renderUsageChart(); tickClock();
+            setInterval(loadSiteControl, 3000);
+            if (!sessionStorage.getItem('toolspulse_admin_unlocked')) showLock(); else resetIdle();
         };
     </script>
 </body>
