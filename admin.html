@@ -265,6 +265,47 @@
         .palette-item:hover, .palette-item.sel { background: rgba(255,255,255,.10); border-color: var(--border); }
         .palette-item i { width: 18px; color: var(--accent-2); }
 
+        /* ===== Live cloud: inbox, reports, ads ===== */
+        .inbox-grid { display: grid; grid-template-columns: minmax(260px, 340px) 1fr; gap: 14px; min-height: 520px; }
+        .thread-list { display: flex; flex-direction: column; gap: 6px; max-height: 640px; overflow-y: auto; padding-right: 4px; }
+        .thread-item { text-align: left; width: 100%; background: var(--card-bg); border: 1px solid var(--border); border-radius: 14px; padding: 11px 12px; color: #f1f5f9; cursor: pointer; transition: border-color .15s, background .15s; }
+        .thread-item:hover { background: rgba(255,255,255,.12); }
+        .thread-item.sel { border-color: #a78bfa; background: rgba(167,139,250,.18); }
+        .thread-top { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+        .thread-top strong { font-size: 14px; } .thread-top small { color: var(--text-dim); font-size: 11px; white-space: nowrap; }
+        .thread-msg { font-size: 13px; color: var(--text-dim); margin: 4px 0 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .thread-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+        .thread-view { display: flex; flex-direction: column; background: rgba(2,6,23,.25); border: 1px solid var(--border); border-radius: 16px; padding: 14px; min-height: 520px; }
+        .thread-head { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding-bottom: 10px; border-bottom: 1px solid var(--border); margin-bottom: 10px; }
+        .thread-msgs { flex: 1; overflow-y: auto; max-height: 420px; display: flex; flex-direction: column; gap: 8px; padding: 4px; }
+        .bubble-row { display: flex; } .bubble-row.me { justify-content: flex-end; }
+        .bubble { max-width: 78%; padding: 10px 13px; border-radius: 16px; font-size: 14px; line-height: 1.55; }
+        .them .bubble { background: rgba(255,255,255,.12); border: 1px solid var(--border); border-bottom-left-radius: 5px; }
+        .me .bubble { background: var(--grad); border-bottom-right-radius: 5px; }
+        .bubble-text { white-space: pre-wrap; word-break: break-word; }
+        .bubble-meta { font-size: 11px; opacity: .8; margin-top: 4px; }
+        .quick-replies { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 8px; }
+        .reply-form { display: flex; gap: 8px; align-items: flex-end; }
+        .reply-form textarea { margin: 0; height: 70px; }
+        .reply-form .btn { min-height: 70px; white-space: nowrap; }
+        .ad-slot-editor { background: rgba(255,255,255,.05); border: 1px solid var(--border); border-radius: 18px; padding: 14px; margin-bottom: 14px; }
+        .ad-preview { min-height: 70px; border-radius: 12px; border: 1px dashed var(--border); display: flex; align-items: center; justify-content: center; padding: 8px; background: rgba(255,255,255,.06); }
+        .ad-preview img { max-width: 100%; max-height: 110px; border-radius: 8px; }
+        .mini-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+        .mini-stats div { background: rgba(255,255,255,.07); border: 1px solid var(--border); border-radius: 12px; padding: 10px; text-align: center; }
+        .mini-stats b { display: block; font-size: 20px; color: var(--accent); } .mini-stats small { color: var(--text-dim); font-size: 11.5px; }
+        .bd-h { font-size: 12px; text-transform: uppercase; letter-spacing: .5px; color: var(--accent-2); margin: 10px 0 6px; }
+        .bar-row { display: grid; grid-template-columns: minmax(90px, 140px) 1fr 44px; align-items: center; gap: 8px; font-size: 12.5px; margin-bottom: 5px; }
+        .bar-row span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .bar { height: 8px; border-radius: 99px; background: rgba(255,255,255,.08); overflow: hidden; } .bar i { display: block; height: 100%; background: linear-gradient(90deg, #7c3aed, #67e8f9); border-radius: 99px; }
+        .bar-row b { text-align: right; }
+        #cloudPill { color: #c4b5fd; background: rgba(255,255,255,.08); border-color: var(--border); margin-left: 6px; }
+        @media (max-width: 860px) {
+            .inbox-grid { grid-template-columns: 1fr; }
+            .thread-list { max-height: 280px; }
+            .mini-stats { grid-template-columns: repeat(2, 1fr); }
+        }
+
         @media (max-width: 860px) {
             body { flex-direction: column; }
             .sidebar { width: auto; height: auto; position: static; flex-direction: row; flex-wrap: nowrap; overflow-x: auto; margin: 10px 10px 0; padding: 10px; border-radius: 18px; }
@@ -303,6 +344,10 @@
                 </svg>
             <h3 id="lockTitle">এডমিন প্যানেল লক করা</h3>
             <p id="lockHint" class="muted">চালু করতে আপনার PIN দিন</p>
+            <div id="lockCloudFields" style="display:none; text-align:left">
+                <input id="lockEmail" type="email" autocomplete="username" placeholder="এডমিন ইমেইল" aria-label="এডমিন ইমেইল">
+                <input id="lockPass" type="password" autocomplete="current-password" placeholder="পাসওয়ার্ড" aria-label="পাসওয়ার্ড">
+            </div>
             <input id="lockPin" class="pin-input" type="password" inputmode="numeric" autocomplete="current-password" maxlength="8" placeholder="••••" aria-label="PIN">
             <input id="lockPin2" class="pin-input" type="password" inputmode="numeric" maxlength="8" placeholder="আবার দিন" aria-label="PIN আবার" style="display:none">
             <div id="lockError" style="color: var(--danger); font-size: 13px; min-height: 18px; margin-bottom: 8px;"></div>
@@ -362,6 +407,12 @@
         <button class="nav-btn active" data-tab="dashboard" onclick="switchTab('dashboard', this)">
             <i class="fa-solid fa-chart-line"></i> ড্যাশবোর্ড ও লাইভ লগ
         </button>
+        <button class="nav-btn" data-tab="inbox" onclick="switchTab('inbox', this)">
+            <i class="fa-solid fa-inbox"></i> ইউজার মেসেজ ও উত্তর <span id="navInboxBadge" class="badge badge-blocked" style="margin-left:auto; display:none">0</span>
+        </button>
+        <button class="nav-btn" data-tab="reports" onclick="switchTab('reports', this)">
+            <i class="fa-solid fa-calendar-day"></i> দৈনিক রিপোর্ট ও লাইভ ইউজার
+        </button>
         <button class="nav-btn" data-tab="kora-admin" onclick="switchTab('kora-admin', this)">
             <i class="fa-solid fa-robot"></i> Kora এআই পোস্ট ম্যানেজার
         </button>
@@ -376,7 +427,7 @@
             <i class="fa-solid fa-users"></i> ইউজার লিস্ট ও ব্লক কন্ট্রোল
         </button>
         <button class="nav-btn" data-tab="ads" onclick="switchTab('ads', this)">
-            <i class="fa-solid fa-rectangle-ad"></i> বিজ্ঞাপন সেটআপ (৩টি স্পেস)
+            <i class="fa-solid fa-rectangle-ad"></i> বিজ্ঞাপন (২ ব্যানার + ১ চিকন)
         </button>
         <div class="nav-group">নিরাপত্তা ও সিস্টেম</div>
         <button class="nav-btn" data-tab="protection" onclick="switchTab('protection', this)">
@@ -405,6 +456,7 @@
                     <span>Live Sync Active — সর্বশেষ আপডেট: <strong id="lastSyncTime">এখনই</strong></span>
                 </div>
                 <div class="live-pill clock-pill"><i class="fa-regular fa-clock"></i> <span id="liveClock"></span></div>
+                <div class="live-pill" id="cloudPill"><i class="fa-solid fa-spinner fa-spin"></i> সংযোগ হচ্ছে…</div>
             </div>
             <div class="header-actions">
                 <button class="btn btn-ghost" onclick="syncAllData(true)">
@@ -419,6 +471,21 @@
         <!-- ১. ড্যাশবোর্ড ও ট্রাফিক এনালিটিক্স -->
         <section id="dashboard" class="tab-content active">
             <div class="stats-grid">
+                <div class="stat-card" style="cursor:pointer" onclick="goTab('reports')">
+                    <h4>এখন অনলাইন (Live Now)</h4>
+                    <div class="number" id="statOnlineNow" style="color: var(--success);">0</div>
+                    <div class="sub-meta">শেষ ২ মিনিটে সক্রিয় ইউজার</div>
+                </div>
+                <div class="stat-card" style="cursor:pointer" onclick="goTab('inbox')">
+                    <h4>নতুন ইউজার মেসেজ</h4>
+                    <div class="number" id="statInboxUnread" style="color: #f9a8d4;">0</div>
+                    <div class="sub-meta">উত্তর দিতে ক্লিক করুন</div>
+                </div>
+                <div class="stat-card">
+                    <h4>আজকের পেজ ভিউ</h4>
+                    <div class="number" id="statTodayPV" style="color: #67e8f9;">0</div>
+                    <div class="sub-meta">সব ইউজার মিলিয়ে</div>
+                </div>
                 <div class="stat-card">
                     <h4>আজকের ভিজিটর (Daily Visitors)</h4>
                     <div class="number" id="statDailyVisitors" style="color: #38bdf8;">0</div>
@@ -472,6 +539,8 @@
                     <button class="btn btn-ghost quick-btn" onclick="quickToggleMaintenance()"><i class="fa-solid fa-person-digging" style="color:var(--warning)"></i> <span id="quickMaintLabel">মেইনটেন্যান্স চালু করুন</span></button>
                     <button class="btn btn-ghost quick-btn" onclick="goTab('kora-admin'); setTimeout(()=>document.getElementById('adminKoraTitle').focus(),200)"><i class="fa-solid fa-robot" style="color:var(--accent-2)"></i> নতুন Kora পোস্ট</button>
                     <button class="btn btn-ghost quick-btn" onclick="goTab('site-control')"><i class="fa-solid fa-bullhorn" style="color:#f9a8d4"></i> ঘোষণা ব্যানার</button>
+                    <button class="btn btn-ghost quick-btn" onclick="goTab('inbox')"><i class="fa-solid fa-inbox" style="color:#f9a8d4"></i> ইউজার মেসেজ <span id="quickInboxCount"></span></button>
+                    <button class="btn btn-ghost quick-btn" onclick="goTab('reports')"><i class="fa-solid fa-calendar-day" style="color:var(--accent)"></i> আজকের রিপোর্ট</button>
                     <button class="btn btn-ghost quick-btn" onclick="goTab('tools')"><i class="fa-solid fa-toggle-on" style="color:var(--success)"></i> টুল চালু/বন্ধ</button>
                     <button class="btn btn-ghost quick-btn" onclick="exportBackupJson()"><i class="fa-solid fa-download" style="color:var(--accent)"></i> ব্যাকআপ নিন</button>
                     <button class="btn btn-ghost quick-btn" onclick="openPalette()"><i class="fa-solid fa-magnifying-glass" style="color:#e0e7ff"></i> দ্রুত কমান্ড (Ctrl K)</button>
@@ -515,6 +584,69 @@
                         <tbody id="activityLogBody"></tbody>
                     </table>
                 </div>
+            </div>
+        </section>
+
+        <!-- নতুন: ইউজার মেসেজ ও উত্তর -->
+        <section id="inbox" class="tab-content">
+            <div class="card">
+                <h3><span><i class="fa-solid fa-inbox"></i> ইউজারদের মেসেজ ও আপনার উত্তর</span>
+                    <span class="badge badge-off" id="inboxCount"></span></h3>
+                <p class="muted">ওয়েবসাইটের মেসেজ বাটন থেকে ইউজাররা যা লেখে তা এখানে সাথে সাথে আসে। আপনার উত্তর ইউজার পরে মেসেজ বক্স খুললেই দেখতে পায়, আর তার মেসেজ বাটনে লাল নোটিফিকেশন দেখায়।</p>
+                <div class="toolbar">
+                    <input id="inboxSearch" type="search" placeholder="নাম, ইমেইল/ফোন বা মেসেজ দিয়ে খুঁজুন..." oninput="renderThreads()" aria-label="মেসেজ খুঁজুন">
+                    <select id="inboxFilter" onchange="renderThreads()" aria-label="ফিল্টার"><option value="all">সব খোলা</option><option value="unread">অপঠিত</option><option value="waiting">উত্তর বাকি</option><option value="closed">সমাধান হয়েছে</option></select>
+                </div>
+                <div class="inbox-grid">
+                    <div class="thread-list" id="threadList"></div>
+                    <div class="thread-view" id="threadView"><div class="muted">বাম পাশ থেকে একটি কথোপকথন বেছে নিন।</div></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- নতুন: দৈনিক রিপোর্ট ও লাইভ ইউজার -->
+        <section id="reports" class="tab-content">
+            <div class="stats-grid">
+                <div class="stat-card"><h4>আজকের ভিজিটর</h4><div class="number" id="rTodayVisitors">0</div><div class="sub-meta" id="rYesterday">গতকাল: —</div></div>
+                <div class="stat-card"><h4>আজ নতুন ইউজার</h4><div class="number" id="rTodayNew" style="color:#a78bfa">0</div><div class="sub-meta">প্রথমবার এসেছে</div></div>
+                <div class="stat-card"><h4>আজকের পেজ ভিউ</h4><div class="number" id="rTodayPV" style="color:#67e8f9">0</div><div class="sub-meta">সব পেজ মিলিয়ে</div></div>
+                <div class="stat-card"><h4>আজ টুল ব্যবহার</h4><div class="number" id="rTodayRuns" style="color:#f9a8d4">0</div><div class="sub-meta">কনভার্ট/ডাউনলোড</div></div>
+                <div class="stat-card"><h4>এখন অনলাইন</h4><div class="number" id="onlineCount" style="color:var(--success)">0</div><div class="sub-meta">প্রতি ২০ সেকেন্ডে আপডেট</div></div>
+                <div class="stat-card"><h4>মোট ইউজার (শুরু থেকে)</h4><div class="number" id="rTotalUsers">0</div><div class="sub-meta">আলাদা ডিভাইস</div></div>
+            </div>
+
+            <div class="card">
+                <h3><span><i class="fa-solid fa-signal"></i> এই মুহূর্তে অনলাইন ইউজার</span></h3>
+                <div class="table-wrap"><table>
+                    <thead><tr><th>ইউজার</th><th>ডিভাইস</th><th>যে টুল খোলা</th><th>পেজ</th><th>শেষ সক্রিয়</th></tr></thead>
+                    <tbody id="onlineBody"></tbody>
+                </table></div>
+            </div>
+
+            <div class="grid-2">
+                <div class="card" id="dayBreakdownCard">
+                    <h3><span><i class="fa-solid fa-magnifying-chart"></i> <span id="breakdownTitle">আজকের বিস্তারিত</span></span>
+                        <input type="date" id="reportDay" onchange="renderReports()" style="margin:0; width:auto; min-height:36px" aria-label="দিন বেছে নিন"></h3>
+                    <div id="dayBreakdown"></div>
+                    <h4 class="bd-h">ঘণ্টা অনুযায়ী পেজ ভিউ (বাংলাদেশ সময়)</h4>
+                    <div style="height:200px"><canvas id="hourChart"></canvas></div>
+                </div>
+                <div class="card">
+                    <h3><span><i class="fa-solid fa-chart-line"></i> শেষ ৩০ দিন</span></h3>
+                    <div style="height:330px"><canvas id="monthChart"></canvas></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3><span><i class="fa-solid fa-table"></i> প্রতিদিনের রিপোর্ট (যেকোনো দিনে ক্লিক করে বিস্তারিত দেখুন)</span>
+                    <span style="display:flex; gap:6px; flex-wrap:wrap">
+                        <button class="btn btn-ghost btn-sm" onclick="exportDailyCSV()"><i class="fa-solid fa-file-csv"></i> দৈনিক রিপোর্ট CSV</button>
+                        <button class="btn btn-ghost btn-sm" onclick="exportCloudUsersCSV()"><i class="fa-solid fa-users"></i> সব ইউজার CSV</button>
+                    </span></h3>
+                <div class="table-wrap"><table>
+                    <thead><tr><th>তারিখ</th><th>ভিজিটর</th><th>নতুন</th><th>পেজ ভিউ</th><th>টুল ব্যবহার</th><th>সবচেয়ে বেশি ব্যবহৃত টুল</th><th>মোবাইল / কম্পিউটার / ট্যাব</th></tr></thead>
+                    <tbody id="dailyBody"></tbody>
+                </table></div>
             </div>
         </section>
 
@@ -615,8 +747,22 @@
 
         <!-- ৪. ইউজার লিস্ট ও ব্লক ম্যানেজমেন্ট -->
         <section id="users" class="tab-content">
+            <div class="card" id="cloudUsersCard">
+                <h3><span><i class="fa-solid fa-earth-asia"></i> সব ইউজার — লাইভ ডেটাবেস (সব ডিভাইস)</span>
+                    <span class="badge badge-off" id="cloudUserCount"></span></h3>
+                <p class="muted">যে কেউ সাইটে ঢুকলেই এখানে যুক্ত হয়। Block করলে সেই ইউজার সাইটে কোনো অ্যাড দেখবে না (অ্যাড-ক্লিক জালিয়াতি ঠেকাতে)। ব্রাউজার থেকে IP ঠিকানা পাওয়া যায় না, তাই ডিভাইস, ব্রাউজার, ভাষা ও টাইমজোন দেখানো হয়।</p>
+                <div class="toolbar">
+                    <input id="cloudUserSearch" type="search" placeholder="ID, ডিভাইস, ব্রাউজার, টাইমজোন..." oninput="renderCloudUsers()" aria-label="ইউজার খুঁজুন">
+                    <select id="cloudUserFilter" onchange="renderCloudUsers()" aria-label="ফিল্টার"><option value="all">সব ইউজার</option><option value="online">এখন অনলাইন</option><option value="today">আজ এসেছে</option><option value="Active">Active</option><option value="Blocked">Blocked</option></select>
+                    <button class="btn btn-ghost" onclick="exportCloudUsersCSV()"><i class="fa-solid fa-file-csv"></i> CSV ডাউনলোড</button>
+                </div>
+                <div class="table-wrap"><table>
+                    <thead><tr><th>ইউজার</th><th>ডিভাইস / OS / ব্রাউজার</th><th>প্রথম এসেছে</th><th>শেষ দেখা</th><th>দিন / পেজ ভিউ</th><th>বেশি ব্যবহৃত টুল</th><th>স্ট্যাটাস</th><th>অ্যাকশন</th></tr></thead>
+                    <tbody id="cloudUserBody"><tr><td colspan="8" style="text-align:center;color:var(--text-dim)">Firebase সংযুক্ত হলে সব ইউজার এখানে দেখাবে।</td></tr></tbody>
+                </table></div>
+            </div>
             <div class="card">
-                <h3><span><i class="fa-solid fa-users-gear"></i> নিবন্ধিত ও ভিজিটর ইউজারদের তালিকা</span>
+                <h3><span><i class="fa-solid fa-users-gear"></i> ম্যানুয়াল ইউজার তালিকা (আগের সিস্টেম)</span>
                     <span class="badge badge-off" id="userCount"></span></h3>
                 <div class="toolbar">
                     <input id="userSearch" type="search" placeholder="ID, IP বা তারিখ দিয়ে খুঁজুন..." oninput="renderUserTable()" aria-label="ইউজার খুঁজুন">
@@ -648,28 +794,15 @@
         <!-- ৫. ৩টি বিজ্ঞাপনের স্পেস কন্ট্রোল -->
         <section id="ads" class="tab-content">
             <div class="card">
-                <h3><span><i class="fa-solid fa-rectangle-ad"></i> ৩টি বিজ্ঞাপন প্লেসমেন্ট কন্ট্রোল</span></h3>
+                <h3><span><i class="fa-solid fa-rectangle-ad"></i> বিজ্ঞাপন — ফাইল বক্সের নিচে ২টি বড় ব্যানার + ১টি চিকন লাইন</span></h3>
+                <p class="muted">ছবি + লিংক অথবা AdSense/যেকোনো নেটওয়ার্কের HTML কোড বসাতে পারবেন। সেভ করলেই সাইটে সাথে সাথে বদলে যাবে (রিলোড লাগবে না)।</p>
                 <form onsubmit="saveAds(event)">
-                    <label>১. Sidebar Top Ad Space (HTML Code/Image URL):</label>
-                    <textarea id="adCode1" placeholder="এখানে এড কোড বা ছবির লিংক বসান"></textarea>
-                    <label>Target Click Link (Optional):</label>
-                    <input type="url" id="adLink1" placeholder="https://example.com">
-
-                    <hr style="border-color: var(--border); margin: 15px 0;">
-
-                    <label>২. Sidebar Bottom Ad Space (HTML Code/Image URL):</label>
-                    <textarea id="adCode2" placeholder="এখানে এড কোড বা ছবির লিংক বসান"></textarea>
-                    <label>Target Click Link (Optional):</label>
-                    <input type="url" id="adLink2" placeholder="https://example.com">
-
-                    <hr style="border-color: var(--border); margin: 15px 0;">
-
-                    <label>৩. Main Footer Horizontal Ad Space (HTML Code/Image URL):</label>
-                    <textarea id="adCode3" placeholder="এখানে এড কোড বা ছবির লিংক বসান"></textarea>
-                    <label>Target Click Link (Optional):</label>
-                    <input type="url" id="adLink3" placeholder="https://example.com">
-
-                    <button type="submit" class="btn btn-success"><i class="fa-solid fa-floppy-disk"></i> Save All 3 Ad Spaces</button>
+                    <div id="adSlotsEditor"></div>
+                    <div style="display:none">
+                        <textarea id="adCode1"></textarea><input id="adLink1"><textarea id="adCode2"></textarea><input id="adLink2"><textarea id="adCode3"></textarea><input id="adLink3">
+                    </div>
+                    <button type="submit" class="btn btn-success"><i class="fa-solid fa-floppy-disk"></i> ৩টি অ্যাড সেভ করুন ও সাইটে পাঠান</button>
+                    <button type="button" class="btn btn-ghost" onclick="window.open('index.html?admin-preview=1#tpAdZone', '_blank')"><i class="fa-solid fa-eye"></i> সাইটে দেখুন</button>
                 </form>
             </div>
         </section>
@@ -1731,6 +1864,786 @@
             loadSiteControl(); renderUsageChart(); tickClock();
             setInterval(loadSiteControl, 3000);
             if (!sessionStorage.getItem('toolspulse_admin_unlocked')) showLock(); else resetIdle();
+        };
+    </script>
+    <!-- ===================== LIVE CLOUD SYSTEM (Firebase) ===================== -->
+    <script>
+        /* =================================================================
+           ⚙️ সেটিং: এখানে Firebase-এর তথ্য বসান (ওয়েবসাইটের index.html-এ যেটা দিয়েছেন, হুবহু সেটাই)
+           ================================================================= */
+        const TP_ADMIN_FIREBASE = {
+            apiKey: '',
+            authDomain: '',
+            projectId: '',
+            storageBucket: '',
+            messagingSenderId: '',
+            appId: ''
+        };
+
+        const CLOUD_ON = !!(TP_ADMIN_FIREBASE.apiKey && TP_ADMIN_FIREBASE.projectId && TP_ADMIN_FIREBASE.appId);
+        const TOOL_NAMES = Object.fromEntries(scriptTools.map(t => [t.key, t.name.replace(' Converter', '').replace(' Tool', '')]));
+        let fdb = null, fauth = null, cloudLive = false;
+        const cloudUnsubs = [];
+        const cloud = { daily: [], visitors: [], threads: [], online: [], siteLoaded: false, koraLoaded: false, adsLoaded: false };
+
+        /* ---------- helpers ---------- */
+        function dhakaDay(d) {
+            try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dhaka', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d || new Date()); }
+            catch (e) { return getTodayKey(); }
+        }
+        const tsMs = (t) => !t ? 0 : (typeof t === 'number' ? t : (t.toMillis ? t.toMillis() : (t.seconds ? t.seconds * 1000 : 0)));
+        function fmtAgo(ms) {
+            if (!ms) return '—';
+            const s = Math.max(0, Math.round((Date.now() - ms) / 1000));
+            if (s < 60) return `${s} সেকেন্ড আগে`;
+            if (s < 3600) return `${Math.round(s / 60)} মিনিট আগে`;
+            if (s < 86400) return `${Math.round(s / 3600)} ঘণ্টা আগে`;
+            return `${Math.round(s / 86400)} দিন আগে`;
+        }
+        const fmtDate = (ms) => ms ? new Date(ms).toLocaleString('bn-BD', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—';
+        const sumObj = (o) => Object.values(o || {}).reduce((a, b) => a + (Number(b) || 0), 0);
+        const topOf = (o, n) => Object.entries(o || {}).sort((a, b) => b[1] - a[1]).slice(0, n || 99);
+        const shortId = (id) => String(id || '').slice(1, 7).toUpperCase();
+        function setText(id, v) { const el = document.getElementById(id); if (el) el.textContent = v; }
+        function loadScriptOnce(src) {
+            return new Promise((res, rej) => {
+                if (document.querySelector(`script[src="${src}"]`)) return res();
+                const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('load ' + src));
+                document.head.appendChild(s);
+            });
+        }
+        async function compressDataUrl(dataUrl, maxSide, maxBytes) {
+            if (!dataUrl || !dataUrl.startsWith('data:image') || dataUrl.length * 0.75 <= maxBytes) return dataUrl;
+            const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = dataUrl; });
+            let scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+            let q = 0.85, out = dataUrl;
+            for (let i = 0; i < 8; i++) {
+                const c = document.createElement('canvas');
+                c.width = Math.max(1, Math.round(img.width * scale)); c.height = Math.max(1, Math.round(img.height * scale));
+                const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+                out = c.toDataURL('image/jpeg', q);
+                if (out.length * 0.75 <= maxBytes) break;
+                q = Math.max(0.5, q - 0.1); scale *= 0.85;
+            }
+            return out;
+        }
+        const fileToDataUrl = (file) => new Promise((res, rej) => { const r = new FileReader(); r.onload = e => res(e.target.result); r.onerror = rej; r.readAsDataURL(file); });
+
+        /* =================================================================
+           FIREBASE INIT + LOGIN (replaces PIN when Firebase is set)
+           ================================================================= */
+        async function initFirebase() {
+            if (!CLOUD_ON || fdb) return;
+            const v = '10.12.2';
+            await loadScriptOnce(`https://www.gstatic.com/firebasejs/${v}/firebase-app-compat.js`);
+            await loadScriptOnce(`https://www.gstatic.com/firebasejs/${v}/firebase-firestore-compat.js`);
+            await loadScriptOnce(`https://www.gstatic.com/firebasejs/${v}/firebase-auth-compat.js`);
+            if (!firebase.apps.length) firebase.initializeApp(TP_ADMIN_FIREBASE);
+            fdb = firebase.firestore();
+            fauth = firebase.auth();
+        }
+
+        const _pinShowLock = showLock;
+        showLock = function () {
+            if (!CLOUD_ON) return _pinShowLock();
+            stopCloud();
+            if (fauth && fauth.currentUser) fauth.signOut().catch(() => {});
+            document.getElementById('lockTitle').textContent = 'এডমিন লগইন';
+            document.getElementById('lockHint').textContent = 'Firebase-এ তৈরি করা এডমিন ইমেইল ও পাসওয়ার্ড দিন';
+            document.getElementById('lockCloudFields').style.display = 'block';
+            document.getElementById('lockPin').style.display = 'none';
+            document.getElementById('lockPin2').style.display = 'none';
+            document.getElementById('lockScreen').classList.add('show');
+            sessionStorage.removeItem('toolspulse_admin_unlocked');
+            setTimeout(() => document.getElementById('lockEmail').focus(), 50);
+        };
+
+        const _pinSubmitLock = submitLock;
+        submitLock = async function (e) {
+            if (!CLOUD_ON) return _pinSubmitLock(e);
+            e.preventDefault();
+            const errEl = document.getElementById('lockError');
+            errEl.textContent = '';
+            const email = document.getElementById('lockEmail').value.trim();
+            const pass = document.getElementById('lockPass').value;
+            if (!email || !pass) { errEl.textContent = 'ইমেইল ও পাসওয়ার্ড দিন।'; return; }
+            try {
+                await initFirebase();
+                sessionStorage.setItem('toolspulse_admin_unlocked', '1');
+                await fauth.signInWithEmailAndPassword(email, pass);
+                document.getElementById('lockPass').value = '';
+                document.getElementById('lockScreen').classList.remove('show');
+                resetIdle();
+                toast('স্বাগতম! লাইভ ডেটা লোড হচ্ছে…', 'success');
+            } catch (err) {
+                sessionStorage.removeItem('toolspulse_admin_unlocked');
+                const code = (err && err.code) || '';
+                errEl.textContent = /wrong-password|invalid-credential|invalid-login|user-not-found|invalid-email/.test(code) ? 'ইমেইল বা পাসওয়ার্ড ভুল।'
+                    : /too-many-requests/.test(code) ? 'অনেকবার ভুল হয়েছে, একটু পরে চেষ্টা করুন।'
+                    : /network/.test(code) ? 'ইন্টারনেট সংযোগ দেখুন।' : 'লগইন হয়নি: ' + (err.message || code);
+            }
+        };
+
+        function setCloudPill(state) {
+            const el = document.getElementById('cloudPill');
+            if (!el) return;
+            const map = {
+                off: ['fa-plug-circle-xmark', 'ডেমো মোড — Firebase সেট করা হয়নি (শুধু এই ব্রাউজারের তথ্য)', '#fbbf24'],
+                wait: ['fa-spinner fa-spin', 'সার্ভারে সংযোগ হচ্ছে…', '#c4b5fd'],
+                on: ['fa-cloud', 'সব ইউজারের লাইভ ডেটা সংযুক্ত', '#34d399'],
+                err: ['fa-triangle-exclamation', 'সার্ভার সংযোগে সমস্যা — Firestore Rules / ইন্টারনেট দেখুন', '#f87171']
+            }[state];
+            el.innerHTML = `<i class="fa-solid ${map[0]}"></i> ${map[1]}`;
+            el.style.color = map[2];
+            el.style.borderColor = map[2] + '66';
+        }
+
+        /* =================================================================
+           CLOUD LISTENERS
+           ================================================================= */
+        function stopCloud() {
+            while (cloudUnsubs.length) { try { cloudUnsubs.pop()(); } catch (e) { } }
+            clearInterval(window._tpOnlineTimer);
+            if (window._tpMsgUnsub) { window._tpMsgUnsub(); window._tpMsgUnsub = null; }
+            cloudLive = false;
+        }
+
+        function onCloudError(where) {
+            return (err) => { console.warn('[cloud]', where, err); setCloudPill('err'); };
+        }
+
+        function startCloud() {
+            if (!CLOUD_ON || !fdb || cloudLive) return;
+            cloudLive = true;
+            setCloudPill('on');
+            localStorage.setItem('tp_is_admin', '1'); // your own visits to the site are not counted
+
+            cloudUnsubs.push(fdb.collection('site_settings').doc('site').onSnapshot(doc => {
+                cloud.siteLoaded = true;
+                if (!doc.exists) { pushSiteSettings(); return; }
+                const s = doc.data();
+                if (s.maintenance) localStorage.setItem('toolspulse_maintenance', JSON.stringify(s.maintenance));
+                if (s.banner) {
+                    localStorage.setItem('toolspulse_site_banner', s.banner.text || '');
+                    localStorage.setItem('toolspulse_site_banner_style', JSON.stringify({ style: s.banner.style || 'promo', link: s.banner.link || '' }));
+                }
+                if (s.kora) localStorage.setItem('toolspulse_kora_settings', JSON.stringify(s.kora));
+                if (s.enabledTools) localStorage.setItem('toolspulse_enabled_tools', JSON.stringify(s.enabledTools));
+                loadSiteControl(); renderTools();
+            }, onCloudError('site')));
+
+            cloudUnsubs.push(fdb.collection('site_settings').doc('ads').onSnapshot(doc => {
+                cloud.adsLoaded = true;
+                if (doc.exists) {
+                    const a = doc.data();
+                    localStorage.setItem('toolspulse_ads', JSON.stringify({ banner1: a.banner1 || {}, banner2: a.banner2 || {}, slim: a.slim || {} }));
+                    if (!adEditorDirty) fillAdEditor();
+                }
+            }, onCloudError('ads')));
+
+            cloudUnsubs.push(fdb.collection('kora_posts').orderBy('createdAt', 'desc').onSnapshot(snap => {
+                const posts = snap.docs.map(d => { const p = d.data(); return { id: d.id, title: p.title || '', badge: p.badge || 'Kora Update', message: p.message || '', image: p.image || '', date: p.date || '', pinned: !!p.pinned }; });
+                const ordered = [...posts.filter(p => p.pinned), ...posts.filter(p => !p.pinned)];
+                koraCloudIds = new Set(ordered.map(p => p.id));
+                if (!cloud.koraLoaded && !ordered.length) {
+                    // first run: move the posts that exist in this browser to the cloud
+                    cloud.koraLoaded = true;
+                    lastKoraJSON = '';
+                    renderAdminKoraPosts();
+                    return;
+                }
+                cloud.koraLoaded = true;
+                lastKoraJSON = JSON.stringify(ordered);
+                try { localStorage.setItem('toolspulse_kora_posts', lastKoraJSON); } catch (e) { }
+                renderAdminKoraPosts();
+            }, onCloudError('kora')));
+
+            cloudUnsubs.push(fdb.collection('stats_daily').orderBy('date', 'desc').limit(400).onSnapshot(snap => {
+                cloud.daily = snap.docs.map(d => Object.assign({ date: d.id }, d.data()));
+                renderReports(); loadScriptData(); loadRevenueData(); renderTools();
+            }, onCloudError('stats')));
+
+            cloudUnsubs.push(fdb.collection('visitors').orderBy('lastSeen', 'desc').limit(1000).onSnapshot(snap => {
+                cloud.visitors = snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
+                renderCloudUsers(); loadScriptData();
+            }, onCloudError('visitors')));
+
+            let firstThreads = true;
+            cloudUnsubs.push(fdb.collection('support_threads').orderBy('updatedAt', 'desc').limit(200).onSnapshot(snap => {
+                const prevUnread = totalUnread();
+                cloud.threads = snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
+                const nowUnread = totalUnread();
+                if (!firstThreads && nowUnread > prevUnread) {
+                    toast('নতুন ইউজার মেসেজ এসেছে!', 'warn'); beep();
+                    appendActivityLog('User Message', 'নতুন ইউজার মেসেজ এসেছে।');
+                }
+                firstThreads = false;
+                renderThreads(); updateInboxBadge();
+                if (currentThreadId) renderThreadHeader();
+            }, onCloudError('inbox')));
+
+            pollOnline();
+            window._tpOnlineTimer = setInterval(pollOnline, 20000);
+        }
+
+        async function pollOnline() {
+            if (!fdb || !cloudLive) return;
+            try {
+                const since = firebase.firestore.Timestamp.fromMillis(Date.now() - 120000);
+                const snap = await fdb.collection('presence').where('lastSeen', '>', since).get();
+                cloud.online = snap.docs.map(d => Object.assign({ id: d.id }, d.data())).sort((a, b) => tsMs(b.lastSeen) - tsMs(a.lastSeen));
+                renderOnline(); loadScriptData();
+            } catch (err) { console.warn('[cloud] presence', err); }
+        }
+
+        /* =================================================================
+           PUSH ADMIN CHANGES → SITE
+           ================================================================= */
+        async function pushSiteSettings() {
+            if (!fdb || !cloudLive) return;
+            const style = readJSON('toolspulse_site_banner_style', { style: 'promo', link: '' });
+            try {
+                await fdb.collection('site_settings').doc('site').set({
+                    maintenance: readJSON('toolspulse_maintenance', SITE_DEFAULTS.maintenance),
+                    banner: { text: localStorage.getItem('toolspulse_site_banner') || '', style: style.style || 'promo', link: style.link || '' },
+                    kora: Object.assign({}, SITE_DEFAULTS.kora, readJSON('toolspulse_kora_settings', {})),
+                    enabledTools: getToolsState(),
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                }, { merge: true });
+            } catch (err) { toast('সাইটে পাঠানো যায়নি: ' + (err.message || err), 'error'); }
+        }
+        ['saveMaintenance', 'saveBanner', 'saveKoraSettings', 'toggleToolSwitch', 'bulkTools', 'updateVisitorCounter'].forEach(name => {
+            const orig = window[name];
+            if (typeof orig !== 'function') return;
+            window[name] = function () { const r = orig.apply(this, arguments); setTimeout(pushSiteSettings, 0); return r; };
+        });
+
+        /* ---------- Kora posts: local list ⇄ cloud ---------- */
+        let lastKoraJSON = null, koraCloudIds = new Set(), koraPushing = false;
+        async function pushKoraPosts(posts) {
+            if (!fdb || !cloudLive) return;
+            koraPushing = true;
+            try {
+                const keep = new Set();
+                for (const p of posts) {
+                    keep.add(p.id);
+                    const created = parseInt(String(p.id).replace(/\D/g, ''), 10) || Date.now();
+                    const image = await compressDataUrl(p.image || '', 1000, 300 * 1024);
+                    await fdb.collection('kora_posts').doc(String(p.id)).set({
+                        title: p.title || '', badge: p.badge || 'Kora Update', message: p.message || '', image,
+                        date: p.date || new Date().toISOString().slice(0, 10), pinned: !!p.pinned, createdAt: created
+                    }, { merge: true });
+                }
+                for (const id of koraCloudIds) if (!keep.has(id)) await fdb.collection('kora_posts').doc(id).delete();
+            } catch (err) { toast('Kora পোস্ট সাইটে পাঠানো যায়নি: ' + (err.message || err), 'error'); }
+            koraPushing = false;
+        }
+        const _koraRenderBeforeCloud = renderAdminKoraPosts;
+        renderAdminKoraPosts = function () {
+            _koraRenderBeforeCloud();
+            if (!cloudLive || !cloud.koraLoaded || koraPushing) return;
+            const local = localStorage.getItem('toolspulse_kora_posts') || '[]';
+            if (local !== lastKoraJSON) {
+                lastKoraJSON = local;
+                pushKoraPosts(readJSON('toolspulse_kora_posts', []));
+            }
+        };
+
+        /* =================================================================
+           ADS — 2 banners + 1 slim line (same slots as the site)
+           ================================================================= */
+        const AD_SLOTS = [
+            { key: 'banner1', title: '১. বড় ব্যানার অ্যাড — বাম (728×90)', legacy: 1 },
+            { key: 'banner2', title: '২. বড় ব্যানার অ্যাড — ডান (728×90)', legacy: 2 },
+            { key: 'slim', title: '৩. চিকন লাইন অ্যাড — নিচে (970×90)', legacy: 3 }
+        ];
+        let adEditorDirty = false;
+
+        function buildAdEditor() {
+            const host = document.getElementById('adSlotsEditor');
+            if (!host) return;
+            host.innerHTML = AD_SLOTS.map(s => `
+                <div class="ad-slot-editor" data-slot="${s.key}">
+                    <div class="switch-row"><div><strong>${s.title}</strong><small>ফাইল বক্সের নিচে দেখাবে। বন্ধ থাকলে খালি জায়গা দেখাবে।</small></div>
+                        <label class="switch"><input type="checkbox" id="ad_${s.key}_enabled"><span class="slider"></span></label></div>
+                    <label for="ad_${s.key}_type">অ্যাডের ধরন</label>
+                    <select id="ad_${s.key}_type"><option value="image">ছবি + লিংক</option><option value="html">HTML / AdSense কোড</option></select>
+                    <div class="ad-fields-image">
+                        <label for="ad_${s.key}_imageUrl">ছবির লিংক (URL)</label>
+                        <input id="ad_${s.key}_imageUrl" placeholder="https://example.com/banner.jpg">
+                        <label for="ad_${s.key}_file">অথবা কম্পিউটার/মোবাইল থেকে ছবি আপলোড</label>
+                        <input id="ad_${s.key}_file" type="file" accept="image/*">
+                        <label for="ad_${s.key}_linkUrl">ক্লিক করলে যে লিংকে যাবে</label>
+                        <input id="ad_${s.key}_linkUrl" type="url" placeholder="https://advertiser.com">
+                        <label for="ad_${s.key}_alt">ছবির বিবরণ (ঐচ্ছিক)</label>
+                        <input id="ad_${s.key}_alt" placeholder="যেমন: Kora AI Agent অফার">
+                    </div>
+                    <div class="ad-fields-html" style="display:none">
+                        <label for="ad_${s.key}_html">অ্যাড কোড (AdSense বা অন্য নেটওয়ার্ক)</label>
+                        <textarea id="ad_${s.key}_html" style="height:120px" placeholder="&lt;ins class=&quot;adsbygoogle&quot; ...&gt;&lt;/ins&gt; &lt;script&gt;...&lt;/script&gt;"></textarea>
+                    </div>
+                    <div class="ad-preview" id="ad_${s.key}_preview"></div>
+                </div>`).join('');
+            host.querySelectorAll('input, select, textarea').forEach(el => {
+                el.addEventListener('input', () => { adEditorDirty = true; refreshAdPreviews(); });
+                el.addEventListener('change', () => { adEditorDirty = true; refreshAdPreviews(); });
+            });
+            fillAdEditor();
+        }
+
+        function fillAdEditor() {
+            const cfg = readJSON('toolspulse_ads', {});
+            const legacy = readJSON('siteAdsConfig', {});
+            AD_SLOTS.forEach(s => {
+                let a = cfg[s.key];
+                if (!a && legacy['ad' + s.legacy]) {
+                    const raw = legacy['ad' + s.legacy].trim();
+                    a = /^https?:\/\/\S+$/i.test(raw) ? { enabled: true, type: 'image', imageUrl: raw, linkUrl: legacy['link' + s.legacy] || '' } : { enabled: true, type: 'html', html: raw };
+                }
+                a = a || {};
+                const g = (f) => document.getElementById(`ad_${s.key}_${f}`);
+                if (!g('enabled')) return;
+                g('enabled').checked = !!a.enabled;
+                g('type').value = a.type === 'html' ? 'html' : 'image';
+                g('imageUrl').value = a.imageUrl && !String(a.imageUrl).startsWith('data:') ? a.imageUrl : '';
+                g('imageUrl').dataset.uploaded = a.imageUrl && String(a.imageUrl).startsWith('data:') ? a.imageUrl : '';
+                g('linkUrl').value = a.linkUrl || '';
+                g('alt').value = a.alt || '';
+                g('html').value = a.html || '';
+                g('file').value = '';
+            });
+            adEditorDirty = false;
+            refreshAdPreviews();
+        }
+
+        function refreshAdPreviews() {
+            AD_SLOTS.forEach(s => {
+                const g = (f) => document.getElementById(`ad_${s.key}_${f}`);
+                if (!g('type')) return;
+                const isHtml = g('type').value === 'html';
+                const box = g('type').closest('.ad-slot-editor');
+                box.querySelector('.ad-fields-image').style.display = isHtml ? 'none' : 'block';
+                box.querySelector('.ad-fields-html').style.display = isHtml ? 'block' : 'none';
+                const p = g('preview');
+                const on = g('enabled').checked;
+                const img = g('imageUrl').value.trim() || g('imageUrl').dataset.uploaded || '';
+                p.innerHTML = !on ? '<span class="muted" style="margin:0">বন্ধ — সাইটে খালি জায়গা দেখাবে</span>'
+                    : isHtml ? '<span class="muted" style="margin:0"><i class="fa-solid fa-code"></i> HTML কোড সাইটে চলবে (প্রিভিউ এখানে দেখানো হয় না)</span>'
+                    : img ? `<img src="${escapeHtml(img)}" alt="">` : '<span class="muted" style="margin:0">ছবি দিন</span>';
+            });
+        }
+
+        saveAds = async function (e) {
+            if (e) e.preventDefault();
+            const out = {};
+            for (const s of AD_SLOTS) {
+                const g = (f) => document.getElementById(`ad_${s.key}_${f}`);
+                let imageUrl = g('imageUrl').value.trim() || g('imageUrl').dataset.uploaded || '';
+                const file = g('file').files && g('file').files[0];
+                if (file) imageUrl = await compressDataUrl(await fileToDataUrl(file), 1600, 250 * 1024);
+                out[s.key] = {
+                    enabled: g('enabled').checked, type: g('type').value === 'html' ? 'html' : 'image',
+                    imageUrl, linkUrl: g('linkUrl').value.trim(), alt: g('alt').value.trim(), html: g('html').value
+                };
+                if (out[s.key].enabled && out[s.key].type === 'image' && !imageUrl) { toast(`${s.title}: ছবি দিন বা অ্যাড বন্ধ করুন।`, 'error'); return; }
+            }
+            localStorage.setItem('toolspulse_ads', JSON.stringify(out));
+            // keep the old format too (backup / old pages)
+            localStorage.setItem('siteAdsConfig', JSON.stringify({
+                ad1: out.banner1.type === 'html' ? out.banner1.html : out.banner1.imageUrl, link1: out.banner1.linkUrl,
+                ad2: out.banner2.type === 'html' ? out.banner2.html : out.banner2.imageUrl, link2: out.banner2.linkUrl,
+                ad3: out.slim.type === 'html' ? out.slim.html : out.slim.imageUrl, link3: out.slim.linkUrl
+            }));
+            if (fdb && cloudLive) {
+                try {
+                    await fdb.collection('site_settings').doc('ads').set(Object.assign({}, out, { updatedAt: firebase.firestore.FieldValue.serverTimestamp() }));
+                } catch (err) { toast('অ্যাড সার্ভারে সেভ হয়নি: ' + (err.message || err), 'error'); return; }
+            }
+            notifyLiveUpdate('Ads');
+            adEditorDirty = false;
+            fillAdEditor();
+            appendActivityLog('Ad Setup', '২টি ব্যানার ও ১টি চিকন লাইন অ্যাড আপডেট করা হয়েছে।');
+            toast(cloudLive ? 'অ্যাড সেভ হয়েছে — সাইটে সাথে সাথে দেখাচ্ছে।' : 'অ্যাড সেভ হয়েছে (ডেমো মোড: শুধু এই ব্রাউজারে)।', 'success');
+        };
+
+        /* =================================================================
+           INBOX — user messages & replies
+           ================================================================= */
+        let currentThreadId = null;
+        const totalUnread = () => cloud.threads.reduce((a, t) => a + (t.status === 'closed' ? 0 : (Number(t.unreadForAdmin) || 0)), 0);
+
+        function updateInboxBadge() {
+            const n = CLOUD_ON ? totalUnread() : localDemoUnread();
+            const b = document.getElementById('navInboxBadge');
+            if (b) { b.textContent = n; b.style.display = n ? 'inline-block' : 'none'; }
+            const q = document.getElementById('quickInboxCount'); if (q) q.textContent = n ? `(${n} নতুন)` : '';
+            document.title = (n ? `(${n}) ` : '') + 'ToolsPulse - Master Admin Panel';
+            setText('statInboxUnread', n);
+        }
+
+        function beep() {
+            try {
+                const ac = new (window.AudioContext || window.webkitAudioContext)();
+                const o = ac.createOscillator(), g = ac.createGain();
+                o.frequency.value = 880; g.gain.value = 0.06; o.connect(g); g.connect(ac.destination);
+                o.start(); o.stop(ac.currentTime + 0.18);
+            } catch (e) { }
+        }
+
+        function threadName(t) { return (t.name && t.name.trim()) || ('অতিথি #' + shortId(t.id || t.threadId)); }
+
+        function renderThreads() {
+            const list = document.getElementById('threadList');
+            if (!list) return;
+            if (!CLOUD_ON) return renderLocalDemoThread();
+            const f = document.getElementById('inboxFilter')?.value || 'all';
+            const q = (document.getElementById('inboxSearch')?.value || '').toLowerCase().trim();
+            const rows = cloud.threads.filter(t => {
+                if (f === 'unread' && !(Number(t.unreadForAdmin) > 0)) return false;
+                if (f === 'waiting' && (t.lastSender !== 'user' || t.status === 'closed')) return false;
+                if (f === 'closed' && t.status !== 'closed') return false;
+                if (f !== 'closed' && f !== 'all' && t.status === 'closed') return false;
+                if (q && !`${threadName(t)} ${t.contact || ''} ${t.lastMessage || ''}`.toLowerCase().includes(q)) return false;
+                return true;
+            });
+            setText('inboxCount', `${cloud.threads.length}টি কথোপকথন`);
+            list.innerHTML = rows.length ? rows.map(t => `
+                <button type="button" class="thread-item ${t.id === currentThreadId ? 'sel' : ''}" onclick="openThread('${escapeHtml(t.id)}')">
+                    <div class="thread-top"><strong>${escapeHtml(threadName(t))}</strong><small>${fmtAgo(tsMs(t.updatedAt))}</small></div>
+                    <div class="thread-msg">${t.lastSender === 'admin' ? '<i class="fa-solid fa-reply"></i> ' : ''}${escapeHtml(t.lastMessage || '')}</div>
+                    <div class="thread-tags">
+                        ${Number(t.unreadForAdmin) > 0 ? `<span class="badge badge-blocked">${t.unreadForAdmin} নতুন</span>` : ''}
+                        ${t.status === 'closed' ? '<span class="badge badge-off">বন্ধ</span>' : (t.lastSender === 'user' ? '<span class="badge badge-pin">উত্তর বাকি</span>' : '<span class="badge badge-active">উত্তর দেওয়া</span>')}
+                    </div>
+                </button>`).join('') : '<div class="muted" style="padding:14px">কোনো মেসেজ নেই।</div>';
+        }
+
+        function renderThreadHeader() {
+            const t = cloud.threads.find(x => x.id === currentThreadId);
+            const h = document.getElementById('threadHead');
+            if (!t || !h) return;
+            const v = cloud.visitors.find(x => x.id === t.visitorId) || {};
+            h.innerHTML = `
+                <div><strong style="font-size:15px">${escapeHtml(threadName(t))}</strong>
+                    <div class="muted" style="margin:2px 0 0">${t.contact ? '<i class="fa-solid fa-address-card"></i> ' + escapeHtml(t.contact) + ' · ' : ''}শুরু: ${fmtDate(tsMs(t.createdAt))}</div>
+                    <div class="muted" style="margin:0; font-size:12px">${escapeHtml((t.page || '').replace(/^https?:\/\//, ''))} · ${escapeHtml((t.userAgent || '').slice(0, 70))}${v.device ? ' · ' + escapeHtml(v.device) : ''}</div></div>
+                <div style="display:flex; gap:6px; flex-wrap:wrap">
+                    <button type="button" class="btn btn-ghost btn-sm" onclick="toggleThreadStatus()"><i class="fa-solid ${t.status === 'closed' ? 'fa-folder-open' : 'fa-circle-check'}"></i> ${t.status === 'closed' ? 'আবার খুলুন' : 'সমাধান হয়েছে'}</button>
+                    <button type="button" class="btn btn-danger btn-sm" onclick="deleteThread()"><i class="fa-solid fa-trash"></i> মুছুন</button>
+                </div>`;
+        }
+
+        function openThread(id) {
+            currentThreadId = id;
+            renderThreads();
+            const view = document.getElementById('threadView');
+            view.innerHTML = `
+                <div class="thread-head" id="threadHead"></div>
+                <div class="thread-msgs" id="threadMsgs"><div class="muted">লোড হচ্ছে…</div></div>
+                <div class="quick-replies">
+                    ${['ধন্যবাদ জানানোর জন্য! আমরা দেখছি, কিছুক্ষণের মধ্যে ঠিক করে দেব।', 'সমস্যাটি ঠিক করা হয়েছে। পেজ রিফ্রেশ করে আবার চেষ্টা করুন।', 'অনুগ্রহ করে Chrome ব্রাউজারে আবার চেষ্টা করুন এবং ফাইলের সাইজ জানান।']
+                        .map(r => `<button type="button" class="btn btn-ghost btn-sm" onclick="document.getElementById('replyText').value=this.textContent.trim();document.getElementById('replyText').focus()">${r}</button>`).join('')}
+                </div>
+                <form class="reply-form" onsubmit="sendReply(event)">
+                    <textarea id="replyText" placeholder="ইউজারকে উত্তর লিখুন… (Ctrl + Enter = পাঠান)" required></textarea>
+                    <button type="submit" class="btn btn-purple" id="replyBtn"><i class="fa-solid fa-paper-plane"></i> উত্তর পাঠান</button>
+                </form>`;
+            document.getElementById('replyText').addEventListener('keydown', ev => { if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey)) sendReply(ev); });
+            if (!CLOUD_ON) return renderLocalDemoMessages();
+            renderThreadHeader();
+            if (window._tpMsgUnsub) window._tpMsgUnsub();
+            const ref = fdb.collection('support_threads').doc(id);
+            window._tpMsgUnsub = ref.collection('messages').orderBy('createdAt', 'asc').onSnapshot(snap => {
+                renderMessages(snap.docs.map(d => d.data()));
+                const t = cloud.threads.find(x => x.id === id);
+                if (t && Number(t.unreadForAdmin) > 0) ref.update({ unreadForAdmin: 0 }).catch(() => {});
+            }, onCloudError('messages'));
+        }
+
+        function renderMessages(msgs) {
+            const box = document.getElementById('threadMsgs');
+            if (!box) return;
+            box.innerHTML = msgs.map(m => `
+                <div class="bubble-row ${m.sender === 'admin' ? 'me' : 'them'}"><div class="bubble">
+                    <div class="bubble-text">${escapeHtml(m.text || '')}</div>
+                    <div class="bubble-meta">${m.sender === 'admin' ? 'আপনি' : 'ইউজার'}${m.tool && m.sender !== 'admin' ? ' · ' + escapeHtml(TOOL_NAMES[m.tool] || m.tool) : ''} · ${fmtDate(tsMs(m.createdAt) || Date.now())}</div>
+                </div></div>`).join('') || '<div class="muted">কোনো মেসেজ নেই।</div>';
+            box.scrollTop = box.scrollHeight;
+        }
+
+        async function sendReply(e) {
+            e.preventDefault();
+            const ta = document.getElementById('replyText');
+            const text = (ta.value || '').trim();
+            if (!text || !currentThreadId) return;
+            if (!CLOUD_ON) return localDemoReply(text);
+            const btn = document.getElementById('replyBtn'); btn.disabled = true;
+            try {
+                const FV = firebase.firestore.FieldValue;
+                const ref = fdb.collection('support_threads').doc(currentThreadId);
+                await ref.collection('messages').add({ sender: 'admin', text: text.slice(0, 4000), createdAt: FV.serverTimestamp() });
+                await ref.update({ lastSender: 'admin', lastMessage: text.slice(0, 140), unreadForAdmin: 0, status: 'open', updatedAt: FV.serverTimestamp() });
+                ta.value = '';
+                appendActivityLog('User Message', `${threadName(cloud.threads.find(x => x.id === currentThreadId) || {})}-কে উত্তর পাঠানো হয়েছে।`);
+                toast('উত্তর পাঠানো হয়েছে — ইউজার মেসেজ বক্স খুললেই দেখবে।', 'success');
+            } catch (err) { toast('উত্তর পাঠানো যায়নি: ' + (err.message || err), 'error'); }
+            btn.disabled = false;
+        }
+
+        async function toggleThreadStatus() {
+            const t = cloud.threads.find(x => x.id === currentThreadId); if (!t) return;
+            await fdb.collection('support_threads').doc(t.id).update({ status: t.status === 'closed' ? 'open' : 'closed', unreadForAdmin: 0 });
+            toast(t.status === 'closed' ? 'আবার খোলা হয়েছে।' : 'সমাধান হয়েছে হিসেবে চিহ্নিত।', 'success');
+        }
+
+        async function deleteThread() {
+            const t = cloud.threads.find(x => x.id === currentThreadId); if (!t) return;
+            if (!confirm(`${threadName(t)}-এর পুরো কথোপকথন মুছে ফেলবেন?`)) return;
+            const ref = fdb.collection('support_threads').doc(t.id);
+            const msgs = await ref.collection('messages').get();
+            for (const d of msgs.docs) await ref.collection('messages').doc(d.id).delete();
+            await ref.delete();
+            currentThreadId = null;
+            document.getElementById('threadView').innerHTML = '<div class="muted">কথোপকথন মুছে ফেলা হয়েছে।</div>';
+            appendActivityLog('User Message', `${threadName(t)}-এর কথোপকথন মুছে ফেলা হয়েছে।`);
+        }
+
+        /* demo mode (no Firebase): messages sent from this same browser */
+        const localDemoMsgs = () => readJSON('tp_support_local_messages', []);
+        const localDemoUnread = () => { const m = localDemoMsgs(); return m.length && m[m.length - 1].sender !== 'admin' ? 1 : 0; };
+        function renderLocalDemoThread() {
+            const list = document.getElementById('threadList');
+            const m = localDemoMsgs();
+            setText('inboxCount', 'ডেমো মোড');
+            list.innerHTML = `<div class="muted" style="padding:10px 12px">Firebase সেট না থাকায় শুধু <b>এই ব্রাউজার</b> থেকে পাঠানো মেসেজ দেখা যাচ্ছে। সব ইউজারের মেসেজ পেতে Firebase সেট করুন।</div>` +
+                (m.length ? `<button type="button" class="thread-item ${currentThreadId === 'local' ? 'sel' : ''}" onclick="openThread('local')"><div class="thread-top"><strong>এই ব্রাউজার (ডেমো)</strong><small>${fmtAgo(m[m.length - 1].createdAt)}</small></div><div class="thread-msg">${escapeHtml(m[m.length - 1].text)}</div></button>` : '');
+        }
+        function renderLocalDemoMessages() { renderMessages(localDemoMsgs()); }
+        function localDemoReply(text) {
+            const m = localDemoMsgs(); m.push({ id: 'a' + Date.now(), sender: 'admin', text, createdAt: Date.now() });
+            localStorage.setItem('tp_support_local_messages', JSON.stringify(m));
+            document.getElementById('replyText').value = '';
+            renderLocalDemoMessages(); renderLocalDemoThread(); updateInboxBadge();
+            toast('উত্তর সেভ হয়েছে (ডেমো)।', 'success');
+        }
+
+        /* =================================================================
+           DAILY REPORTS + LIVE USERS
+           ================================================================= */
+        let hourChart = null, monthChart = null;
+        const dayDoc = (key) => cloud.daily.find(d => d.date === key) || { date: key };
+        const toolRunsOf = (d) => sumObj(d.toolRuns);
+
+        function renderReports() {
+            if (!document.getElementById('reports')) return;
+            const today = dhakaDay();
+            const y = new Date(); y.setDate(y.getDate() - 1);
+            const yesterday = dhakaDay(y);
+            const td = dayDoc(today), yd = dayDoc(yesterday);
+            setText('rTodayVisitors', (td.visitors || 0).toLocaleString('en-US'));
+            setText('rTodayNew', (td.newVisitors || 0).toLocaleString('en-US'));
+            setText('rTodayPV', (td.pageviews || 0).toLocaleString('en-US'));
+            setText('rTodayRuns', toolRunsOf(td).toLocaleString('en-US'));
+            setText('rYesterday', `গতকাল: ${(yd.visitors || 0).toLocaleString('en-US')} ভিজিটর · ${(yd.pageviews || 0).toLocaleString('en-US')} পেজ ভিউ · ${toolRunsOf(yd).toLocaleString('en-US')} বার টুল`);
+            setText('rTotalUsers', cloud.daily.reduce((a, d) => a + (d.newVisitors || 0), 0).toLocaleString('en-US'));
+
+            const sel = document.getElementById('reportDay');
+            if (sel && !sel.value) sel.value = today;
+            renderDayBreakdown(sel ? sel.value : today);
+
+            // hourly chart for the selected day
+            const hd = dayDoc(sel ? sel.value : today);
+            const hours = Array.from({ length: 24 }, (_, h) => (hd.hours || {})[String(h).padStart(2, '0')] || 0);
+            const hc = document.getElementById('hourChart');
+            if (hc && typeof Chart !== 'undefined') {
+                if (!hourChart) hourChart = new Chart(hc.getContext('2d'), { type: 'bar', data: { labels: hours.map((_, h) => String(h).padStart(2, '0')), datasets: [{ label: 'পেজ ভিউ (ঘণ্টা)', data: hours, borderRadius: 6, backgroundColor: 'rgba(103,232,249,.6)' }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { ticks: { precision: 0 } } } } });
+                else { hourChart.data.datasets[0].data = hours; hourChart.update(); }
+            }
+            // 30-day chart
+            const days = [];
+            for (let i = 29; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); days.push(dhakaDay(d)); }
+            const mv = days.map(k => dayDoc(k).visitors || 0), mp = days.map(k => dayDoc(k).pageviews || 0), mr = days.map(k => toolRunsOf(dayDoc(k)));
+            const mc = document.getElementById('monthChart');
+            if (mc && typeof Chart !== 'undefined') {
+                const labels = days.map(k => k.slice(8) + '/' + k.slice(5, 7));
+                if (!monthChart) monthChart = new Chart(mc.getContext('2d'), { type: 'line', data: { labels, datasets: [
+                    { label: 'ভিজিটর', data: mv, borderColor: '#a78bfa', backgroundColor: 'rgba(167,139,250,.15)', fill: true, tension: .35 },
+                    { label: 'পেজ ভিউ', data: mp, borderColor: '#67e8f9', tension: .35 },
+                    { label: 'টুল ব্যবহার', data: mr, borderColor: '#f9a8d4', tension: .35 }] }, options: { responsive: true, maintainAspectRatio: false, scales: { y: { ticks: { precision: 0 } } } } });
+                else { monthChart.data.labels = labels; monthChart.data.datasets[0].data = mv; monthChart.data.datasets[1].data = mp; monthChart.data.datasets[2].data = mr; monthChart.update(); }
+            }
+            // daily table
+            const body = document.getElementById('dailyBody');
+            if (body) {
+                const rows = cloud.daily.slice(0, 60);
+                body.innerHTML = rows.length ? rows.map(d => {
+                    const top = topOf(d.toolRuns, 1)[0];
+                    const dev = d.devices || {};
+                    return `<tr style="cursor:pointer" onclick="document.getElementById('reportDay').value='${d.date}'; renderReports(); document.getElementById('dayBreakdownCard').scrollIntoView({behavior:'smooth'})">
+                        <td><strong>${d.date}</strong>${d.date === today ? ' <span class="badge badge-active">আজ</span>' : ''}</td>
+                        <td>${(d.visitors || 0).toLocaleString('en-US')}</td><td>${(d.newVisitors || 0).toLocaleString('en-US')}</td>
+                        <td>${(d.pageviews || 0).toLocaleString('en-US')}</td><td>${toolRunsOf(d).toLocaleString('en-US')}</td>
+                        <td>${top ? escapeHtml(TOOL_NAMES[top[0]] || top[0]) + ' (' + top[1] + ')' : '—'}</td>
+                        <td>${dev.mobile || 0} / ${dev.desktop || 0} / ${dev.tablet || 0}</td></tr>`;
+                }).join('') : '<tr><td colspan="7" style="text-align:center;color:var(--text-dim)">এখনো কোনো ডেটা আসেনি। সাইটে কেউ ঢুকলেই এখানে দেখাবে।</td></tr>';
+            }
+        }
+
+        function listHtml(entries, nameMap) {
+            if (!entries.length) return '<div class="muted" style="margin:0">—</div>';
+            const max = Math.max(...entries.map(e => e[1]), 1);
+            return entries.map(([k, v]) => `<div class="bar-row"><span>${escapeHtml((nameMap && nameMap[k]) || k)}</span><div class="bar"><i style="width:${Math.round(v / max * 100)}%"></i></div><b>${v}</b></div>`).join('');
+        }
+
+        function renderDayBreakdown(key) {
+            const d = dayDoc(key);
+            setText('breakdownTitle', `${key} — বিস্তারিত`);
+            const el = document.getElementById('dayBreakdown');
+            if (!el) return;
+            const devName = { mobile: 'মোবাইল', desktop: 'কম্পিউটার', tablet: 'ট্যাবলেট' };
+            const refName = { direct: 'সরাসরি / অ্যাপ', internal: 'সাইটের ভেতর থেকে' };
+            el.innerHTML = `
+                <div class="mini-stats"><div><b>${d.visitors || 0}</b><small>ভিজিটর</small></div><div><b>${d.newVisitors || 0}</b><small>নতুন</small></div><div><b>${d.pageviews || 0}</b><small>পেজ ভিউ</small></div><div><b>${toolRunsOf(d)}</b><small>টুল ব্যবহার</small></div></div>
+                <div class="grid-2" style="gap:14px">
+                    <div><h4 class="bd-h">টুল ব্যবহার</h4>${listHtml(topOf(d.toolRuns, 16), TOOL_NAMES)}</div>
+                    <div><h4 class="bd-h">ডিভাইস</h4>${listHtml(topOf(d.devices), devName)}
+                         <h4 class="bd-h">ব্রাউজার</h4>${listHtml(topOf(d.browsers, 6))}
+                         <h4 class="bd-h">কোথা থেকে এসেছে</h4>${listHtml(topOf(d.referrers, 8), refName)}</div>
+                </div>`;
+        }
+
+        function renderOnline() {
+            setText('onlineCount', cloud.online.length);
+            const body = document.getElementById('onlineBody');
+            if (!body) return;
+            body.innerHTML = cloud.online.length ? cloud.online.map(o => `
+                <tr><td><strong>#${shortId(o.id)}</strong></td><td>${escapeHtml(o.device || '')}</td>
+                <td>${escapeHtml(TOOL_NAMES[o.tool] || o.tool || '—')}</td><td style="font-size:12px">${escapeHtml(o.page || '/')}</td><td>${fmtAgo(tsMs(o.lastSeen))}</td></tr>`).join('')
+                : '<tr><td colspan="5" style="text-align:center;color:var(--text-dim)">এই মুহূর্তে কেউ অনলাইনে নেই।</td></tr>';
+        }
+
+        function exportDailyCSV() {
+            downloadCSV([['Date', 'Visitors', 'New visitors', 'Page views', 'Tool runs', 'Mobile', 'Desktop', 'Tablet', ...scriptTools.map(t => t.name)],
+                ...cloud.daily.map(d => [d.date, d.visitors || 0, d.newVisitors || 0, d.pageviews || 0, toolRunsOf(d), (d.devices || {}).mobile || 0, (d.devices || {}).desktop || 0, (d.devices || {}).tablet || 0, ...scriptTools.map(t => (d.toolRuns || {})[t.key] || 0)])],
+                `toolspulse-daily-report-${dhakaDay()}.csv`);
+        }
+
+        /* ---------- all users from the database ---------- */
+        function renderCloudUsers() {
+            const body = document.getElementById('cloudUserBody');
+            if (!body) return;
+            const q = (document.getElementById('cloudUserSearch')?.value || '').toLowerCase().trim();
+            const f = document.getElementById('cloudUserFilter')?.value || 'all';
+            const onlineIds = new Set(cloud.online.map(o => o.id));
+            const rows = cloud.visitors.filter(v => {
+                if (f === 'Blocked' && !v.blocked) return false;
+                if (f === 'Active' && v.blocked) return false;
+                if (f === 'online' && !onlineIds.has(v.id)) return false;
+                if (f === 'today' && v.lastDay !== dhakaDay()) return false;
+                if (q && !`${v.id} ${v.device} ${v.os} ${v.browser} ${v.lang} ${v.tz} ${v.referrer || ''}`.toLowerCase().includes(q)) return false;
+                return true;
+            });
+            setText('cloudUserCount', `${cloud.visitors.length.toLocaleString('en-US')} জন`);
+            body.innerHTML = rows.slice(0, 300).map(v => `
+                <tr>
+                    <td><strong>#${shortId(v.id)}</strong>${onlineIds.has(v.id) ? ' <span class="badge badge-active">অনলাইন</span>' : ''}</td>
+                    <td>${escapeHtml(v.device || '')} · ${escapeHtml(v.os || '')} · ${escapeHtml(v.browser || '')}<br><small style="color:var(--text-dim)">${escapeHtml(v.tz || '')} · ${escapeHtml(v.lang || '')} · ${escapeHtml(v.screen || '')}</small></td>
+                    <td>${fmtDate(tsMs(v.firstSeen))}<br><small style="color:var(--text-dim)">${escapeHtml(v.referrer || '')}</small></td>
+                    <td>${fmtAgo(tsMs(v.lastSeen))}</td>
+                    <td>${v.visits || 1} / ${v.pageviews || 1}</td>
+                    <td style="font-size:12px">${topOf(v.toolsUsed, 3).map(([k, n]) => escapeHtml(TOOL_NAMES[k] || k) + ' ×' + n).join('<br>') || '—'}</td>
+                    <td><span class="badge ${v.blocked ? 'badge-blocked' : 'badge-active'}">${v.blocked ? 'Blocked' : 'Active'}</span></td>
+                    <td><button class="btn ${v.blocked ? 'btn-success' : 'btn-danger'} btn-sm" onclick="toggleCloudBlock('${escapeHtml(v.id)}')">${v.blocked ? 'Unblock' : 'Block'}</button></td>
+                </tr>`).join('') || '<tr><td colspan="8" style="text-align:center;color:var(--text-dim)">কোনো ইউজার পাওয়া যায়নি।</td></tr>';
+        }
+
+        async function toggleCloudBlock(id) {
+            const v = cloud.visitors.find(x => x.id === id); if (!v) return;
+            try {
+                await fdb.collection('visitors').doc(id).update({ blocked: !v.blocked });
+                appendActivityLog('User Control', `#${shortId(id)} ${v.blocked ? 'আনব্লক' : 'ব্লক (অ্যাড দেখবে না)'} করা হয়েছে।`);
+            } catch (err) { toast('পরিবর্তন হয়নি: ' + (err.message || err), 'error'); }
+        }
+
+        function exportCloudUsersCSV() {
+            downloadCSV([['Visitor ID', 'Device', 'OS', 'Browser', 'Language', 'Time zone', 'Screen', 'First seen', 'Last seen', 'Visit days', 'Page views', 'Came from', 'Tools used', 'Status'],
+                ...cloud.visitors.map(v => [v.id, v.device, v.os, v.browser, v.lang, v.tz, v.screen, fmtDate(tsMs(v.firstSeen)), fmtDate(tsMs(v.lastSeen)), v.visits || 1, v.pageviews || 1, v.referrer || '',
+                    topOf(v.toolsUsed).map(([k, n]) => `${TOOL_NAMES[k] || k}:${n}`).join(' | '), v.blocked ? 'Blocked' : 'Active'])],
+                `toolspulse-all-users-${dhakaDay()}.csv`);
+        }
+
+        /* =================================================================
+           DASHBOARD: use live cloud numbers when available
+           ================================================================= */
+        const _dashLoadScriptData = loadScriptData;
+        loadScriptData = function () {
+            _dashLoadScriptData();
+            const live = cloudLive && cloud.daily.length + cloud.visitors.length > 0;
+            if (!cloudLive) return;
+            const td = dayDoc(dhakaDay());
+            setText('statOnlineNow', cloud.online.length);
+            setText('statTodayPV', (td.pageviews || 0).toLocaleString('en-US'));
+            if (!live) return;
+            setText('statDailyVisitors', (td.visitors || 0).toLocaleString('en-US'));
+            setText('statDailyDateSub', `তারিখ: ${dhakaDay()} (সব ইউজার, লাইভ)`);
+            setText('statVisitors', cloud.daily.reduce((a, d) => a + (d.newVisitors || 0), 0).toLocaleString('en-US'));
+            setText('statLiveNowSub', `এখন অনলাইন: ${cloud.online.length} জন`);
+            const blocked = cloud.visitors.filter(v => v.blocked).length;
+            setText('statActiveUsers', (cloud.visitors.length - blocked).toLocaleString('en-US'));
+            setText('statBlockedUsers', blocked);
+        };
+        const _localSeries = getRecent7DaysSeries;
+        getRecent7DaysSeries = function () {
+            if (!cloudLive || !cloud.daily.length) return _localSeries();
+            const labels = [], values = [];
+            for (let i = 6; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); const k = dhakaDay(d); labels.push(i === 0 ? 'Today' : k.slice(8) + '/' + k.slice(5, 7)); values.push(dayDoc(k).visitors || 0); }
+            return { labels, values };
+        };
+        const _localToolUsage = getToolUsage;
+        getToolUsage = function () {
+            if (!cloudLive || !cloud.daily.length) return _localToolUsage();
+            const tot = {};
+            cloud.daily.forEach(d => Object.entries(d.toolRuns || {}).forEach(([k, n]) => { tot[k] = (tot[k] || 0) + (Number(n) || 0); }));
+            return tot;
+        };
+
+        /* =================================================================
+           BOOT
+           ================================================================= */
+        PALETTE.splice(1, 0,
+            { t: 'ইউজার মেসেজ (ইনবক্স)', i: 'fa-inbox', run: () => goTab('inbox') },
+            { t: 'দৈনিক রিপোর্ট ও লাইভ ইউজার', i: 'fa-calendar-day', run: () => goTab('reports') });
+
+        const _bootOnload = window.onload;
+        window.onload = async function () {
+            buildAdEditor();
+            _bootOnload && _bootOnload();
+            updateInboxBadge();
+            if (!CLOUD_ON) {
+                setCloudPill('off');
+                renderThreads();
+                setInterval(() => { renderThreads(); updateInboxBadge(); }, 4000);
+                return;
+            }
+            setCloudPill('wait');
+            try {
+                await initFirebase();
+                fauth.onAuthStateChanged(user => {
+                    if (user && sessionStorage.getItem('toolspulse_admin_unlocked')) {
+                        document.getElementById('lockScreen').classList.remove('show');
+                        startCloud();
+                    } else {
+                        stopCloud();
+                        if (user) fauth.signOut().catch(() => {});
+                        showLock();
+                    }
+                });
+            } catch (err) {
+                console.error(err);
+                setCloudPill('err');
+                toast('Firebase লোড হয়নি — ইন্টারনেট দেখুন।', 'error');
+            }
+            setInterval(() => { renderOnline(); renderCloudUsers(); }, 30000);
         };
     </script>
 </body>
