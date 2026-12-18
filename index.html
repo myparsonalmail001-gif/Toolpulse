@@ -1078,6 +1078,10 @@ header nav .nav-pill { white-space: nowrap; }
 .tp-workbox.tpx-drag-over { background: rgba(219,234,254,.92) !important; outline-color: #2563eb; outline-width: 3px; }
 .tpx-old-choose { min-height: 46px; font-size: 1rem !important; box-shadow: 0 10px 22px -12px rgba(37,99,235,.75); }
 
+/* v2.1: full-width site card — only a small even gap on both sides (no max-width cap) */
+.tp-frame { max-width: none !important; width: auto; margin: clamp(6px, 1vw, 16px) clamp(6px, 1.2vw, 20px) !important; }
+.tp-frame .tp-wrap { padding-left: clamp(8px, 1.2vw, 22px); padding-right: clamp(8px, 1.2vw, 22px); }
+
     </style>
 </head>
 <body class="min-h-screen flex flex-col relative overflow-x-hidden">
