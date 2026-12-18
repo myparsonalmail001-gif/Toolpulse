@@ -909,7 +909,19 @@
             { key: 'add-watermark', name: "Add Watermark", icon: "fa-stamp" },
             { key: 'lock-pdf', name: "Lock PDF", icon: "fa-lock" },
             { key: 'bg-remove', name: "Background Remover", icon: "fa-wand-magic-sparkles" },
-            { key: 'passport-photo', name: "Passport Photo Maker", icon: "fa-id-badge" }
+            { key: 'passport-photo', name: "Passport Photo Maker", icon: "fa-id-badge" },
+            // ---- নতুন ১১টি টুল (2026-12) ----
+            { key: 'crop-pdf', name: "Crop PDF", icon: "fa-crop" },
+            { key: 'crop-image', name: "Crop JPG / Image", icon: "fa-crop-simple" },
+            { key: 'ebook-pdf', name: "eBook to PDF Converter", icon: "fa-book" },
+            { key: 'pdf-ebook', name: "PDF to eBook Converter", icon: "fa-book-open" },
+            { key: 'images-gif', name: "Images to GIF", icon: "fa-film" },
+            { key: 'gif-images', name: "GIF to Images", icon: "fa-images" },
+            { key: 'zip-maker', name: "ZIP Maker", icon: "fa-file-zipper" },
+            { key: 'zip-extract', name: "ZIP Extractor", icon: "fa-box-open" },
+            { key: 'barcode-gen', name: "Barcode Generator", icon: "fa-barcode" },
+            { key: 'file-qr', name: "Image/PDF to QR Code", icon: "fa-qrcode" },
+            { key: 'file-barcode', name: "Image/PDF to Barcode", icon: "fa-barcode" }
         ];
 
         let analyticsChart;
@@ -2505,7 +2517,7 @@
             el.innerHTML = `
                 <div class="mini-stats"><div><b>${d.visitors || 0}</b><small>ভিজিটর</small></div><div><b>${d.newVisitors || 0}</b><small>নতুন</small></div><div><b>${d.pageviews || 0}</b><small>পেজ ভিউ</small></div><div><b>${toolRunsOf(d)}</b><small>টুল ব্যবহার</small></div></div>
                 <div class="grid-2" style="gap:14px">
-                    <div><h4 class="bd-h">টুল ব্যবহার</h4>${listHtml(topOf(d.toolRuns, 16), TOOL_NAMES)}</div>
+                    <div><h4 class="bd-h">টুল ব্যবহার</h4>${listHtml(topOf(d.toolRuns, 27), TOOL_NAMES)}</div>
                     <div><h4 class="bd-h">ডিভাইস</h4>${listHtml(topOf(d.devices), devName)}
                          <h4 class="bd-h">ব্রাউজার</h4>${listHtml(topOf(d.browsers, 6))}
                          <h4 class="bd-h">কোথা থেকে এসেছে</h4>${listHtml(topOf(d.referrers, 8), refName)}</div>
@@ -2645,6 +2657,264 @@
             }
             setInterval(() => { renderOnline(); renderCloudUsers(); }, 30000);
         };
+    </script>
+    <!-- ===================== 2026-12: টু-ফ্যাক্টর (OTP + ফিঙ্গারপ্রিন্ট) ===================== -->
+    <script>
+/* =================================================================
+   ⚙️ টু-ফ্যাক্টর (2FA) সেটিং — Cloud Function deploy করার পর এখানে URL বসান
+      যেমন: 'https://asia-south1-toolspulse-xxxx.cloudfunctions.net/admin2fa'
+      খালি রাখলে 2FA বন্ধ থাকবে (শুধু PIN / ইমেইল লগইন চলবে)।
+   ================================================================= */
+const TP_ADMIN_2FA = {
+    apiBase: '',
+    enforce: true            // true = PIN-এর পর OTP বা ফিঙ্গারপ্রিন্ট ছাড়া প্যানেল খুলবে না
+};
+
+(function () {
+    'use strict';
+    const API = String(TP_ADMIN_2FA.apiBase || '').replace(/\/+$/, '');
+    const ON = !!API;
+    const KEY = 'tp_admin_2fa';
+    const WEBAUTHN_LIB = 'https://cdn.jsdelivr.net/npm/@simplewebauthn/browser@9.0.1/dist/bundle/index.umd.min.js';
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => (typeof escapeHtml === 'function' ? escapeHtml(s) : String(s));
+    let pendingCloud = false, status = null, resendTimer = null;
+
+    function session() { try { const s = JSON.parse(sessionStorage.getItem(KEY) || 'null'); return s && s.exp > Date.now() ? s : null; } catch (e) { return null; } }
+    function saveSession(r) { sessionStorage.setItem(KEY, JSON.stringify({ token: r.token, exp: r.exp })); }
+    const need2FA = () => ON && TP_ADMIN_2FA.enforce !== false && !session();
+    window.tpNeed2FA = need2FA;
+
+    async function call(path, body) {
+        const headers = { 'Content-Type': 'application/json' };
+        try { if (typeof fauth !== 'undefined' && fauth && fauth.currentUser) headers.Authorization = 'Bearer ' + await fauth.currentUser.getIdToken(); } catch (e) { /* PIN mode */ }
+        let r;
+        try { r = await fetch(API + '/' + path, { method: 'POST', headers, body: JSON.stringify(body || {}) }); }
+        catch (e) { throw new Error('সার্ভারে পৌঁছানো যায়নি — ইন্টারনেট বা apiBase দেখুন'); }
+        const j = await r.json().catch(() => ({ ok: false, error: 'সার্ভারের উত্তর বোঝা যায়নি (' + r.status + ')' }));
+        if (!r.ok || !j.ok) { const e = new Error(j.error || ('ত্রুটি ' + r.status)); e.code = j.code; throw e; }
+        return j;
+    }
+    function loadLib() {
+        if (window.SimpleWebAuthnBrowser) return Promise.resolve(window.SimpleWebAuthnBrowser);
+        return new Promise((res, rej) => { const s = document.createElement('script'); s.src = WEBAUTHN_LIB; s.onload = () => res(window.SimpleWebAuthnBrowser); s.onerror = () => rej(new Error('ফিঙ্গারপ্রিন্ট লাইব্রেরি লোড হয়নি')); document.head.appendChild(s); });
+    }
+    const webauthnSupported = () => !!(window.PublicKeyCredential && navigator.credentials && window.isSecureContext);
+    function friendly(e) {
+        const n = e && e.name;
+        if (n === 'NotAllowedError') return 'বাতিল করা হয়েছে বা সময় শেষ — আবার চেষ্টা করুন';
+        if (n === 'InvalidStateError') return 'এই ডিভাইসটি আগেই যুক্ত করা আছে';
+        if (n === 'SecurityError') return 'এই ঠিকানায় ফিঙ্গারপ্রিন্ট চলবে না (HTTPS ও সঠিক ডোমেইন লাগবে)';
+        return (e && e.message) || String(e);
+    }
+
+    /* ---------------- 2FA screen ---------------- */
+    function build() {
+        if ($('twofaScreen')) return;
+        const st = document.createElement('style');
+        st.textContent = `
+            #twofaScreen{z-index:320;background:rgba(2,6,23,.55)}
+            .twofa-card{width:min(420px,100%);text-align:center}
+            .twofa-card .big-ico{width:68px;height:68px;border-radius:20px;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;font-size:30px;background:var(--grad);box-shadow:0 12px 30px -10px rgba(124,58,237,.7)}
+            .twofa-opt{width:100%;justify-content:center;min-height:52px;font-size:14px;margin-bottom:10px}
+            .otp-input{text-align:center;font-size:26px;letter-spacing:12px;font-weight:800}
+            .otp-input::placeholder{letter-spacing:normal;font-size:15px;font-weight:600}
+            .twofa-or{display:flex;align-items:center;gap:10px;color:var(--text-dim);font-size:12px;margin:6px 0 12px}
+            .twofa-or::before,.twofa-or::after{content:"";flex:1;height:1px;background:var(--border)}
+            .twofa-msg{min-height:20px;font-size:13px;margin:4px 0 10px}
+            .fp-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid var(--border);margin-bottom:8px;font-size:13px}
+            .fp-item i{color:var(--accent)} .fp-item div{flex:1;min-width:0} .fp-item small{display:block;color:var(--text-dim)}`;
+        document.head.appendChild(st);
+        const o = document.createElement('div');
+        o.id = 'twofaScreen'; o.className = 'overlay';
+        o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-labelledby', 'twofaTitle');
+        o.innerHTML = `
+            <div class="modal twofa-card">
+                <div class="big-ico"><i class="fa-solid fa-shield-halved"></i></div>
+                <h3 id="twofaTitle">টু-ফ্যাক্টর ভেরিফিকেশন</h3>
+                <p class="muted" style="margin-bottom:12px">PIN ঠিক আছে। নিরাপত্তার জন্য আরেক ধাপ যাচাই করুন।</p>
+                <button type="button" id="twofaFpBtn" class="btn btn-purple twofa-opt" style="display:none" onclick="tp2faFingerprint()"><i class="fa-solid fa-fingerprint"></i> ফিঙ্গারপ্রিন্ট / Face ID দিয়ে খুলুন</button>
+                <div id="twofaOr" class="twofa-or" style="display:none">অথবা</div>
+                <button type="button" id="twofaSendBtn" class="btn btn-primary twofa-opt" onclick="tp2faSend()"><i class="fa-solid fa-mobile-screen-button"></i> <span id="twofaSendLabel">মোবাইলে OTP পাঠান</span></button>
+                <form id="twofaOtpForm" style="display:none" onsubmit="tp2faVerify(event)">
+                    <p class="muted" id="twofaSentTo" style="margin-bottom:8px"></p>
+                    <input id="twofaCode" class="otp-input" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="৬ অঙ্কের OTP" aria-label="OTP কোড">
+                    <button type="submit" id="twofaVerifyBtn" class="btn btn-success twofa-opt"><i class="fa-solid fa-circle-check"></i> যাচাই করে প্রবেশ করুন</button>
+                </form>
+                <div id="twofaMsg" class="twofa-msg"></div>
+                <button type="button" class="btn btn-ghost btn-sm" onclick="tp2faCancel()"><i class="fa-solid fa-arrow-left"></i> ফিরে যান (লক)</button>
+            </div>`;
+        document.body.appendChild(o);
+        $('twofaCode').addEventListener('input', (e) => { e.target.value = e.target.value.replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d)).replace(/\D/g, '').slice(0, 6); if (e.target.value.length === 6) $('twofaOtpForm').requestSubmit(); });
+    }
+    function msg(text, type) { const m = $('twofaMsg'); if (m) { m.textContent = text || ''; m.style.color = type === 'err' ? 'var(--danger)' : type === 'ok' ? 'var(--success)' : 'var(--text-dim)'; } }
+
+    async function show2FA() {
+        if (!need2FA()) return finish();
+        build();
+        $('twofaScreen').classList.add('show');
+        msg('');
+        try {
+            status = await call('status');
+            $('twofaSendLabel').textContent = `মোবাইলে OTP পাঠান (${status.phoneHint})`;
+            const fp = status.fingerprints > 0 && webauthnSupported();
+            $('twofaFpBtn').style.display = fp ? '' : 'none';
+            $('twofaOr').style.display = fp ? '' : 'none';
+            if (fp) setTimeout(() => $('twofaFpBtn').focus(), 60); else setTimeout(() => $('twofaSendBtn').focus(), 60);
+        } catch (e) { msg(e.message, 'err'); }
+    }
+    window.tp2faShow = show2FA;
+
+    function finish(r, how) {
+        if (r) saveSession(r);
+        $('twofaScreen') && $('twofaScreen').classList.remove('show');
+        clearInterval(resendTimer);
+        if (r) {
+            toast(how === 'webauthn' ? 'ফিঙ্গারপ্রিন্ট যাচাই সফল — স্বাগতম!' : 'OTP যাচাই সফল — স্বাগতম!', 'success');
+            try { appendActivityLog('Security', `2FA সফল (${how === 'webauthn' ? 'ফিঙ্গারপ্রিন্ট' : 'মোবাইল OTP'})।`); } catch (e) { }
+        }
+        if (pendingCloud) { pendingCloud = false; try { startCloud(); } catch (e) { console.warn(e); } }
+        renderSettings();
+    }
+
+    window.tp2faSend = async function () {
+        const b = $('twofaSendBtn'); b.disabled = true; msg('OTP পাঠানো হচ্ছে…');
+        try {
+            const r = await call('otp/send');
+            $('twofaOtpForm').style.display = '';
+            $('twofaSentTo').textContent = `${r.phoneHint} নম্বরে ৬ অঙ্কের কোড পাঠানো হয়েছে (মেয়াদ ${Math.round(r.expiresIn / 60)} মিনিট)।`;
+            msg('');
+            $('twofaCode').value = ''; $('twofaCode').focus();
+            let left = r.resendIn || 60;
+            const lbl = $('twofaSendLabel');
+            clearInterval(resendTimer);
+            resendTimer = setInterval(() => {
+                left--;
+                lbl.textContent = left > 0 ? `আবার পাঠাতে ${left} সেকেন্ড` : 'আবার OTP পাঠান';
+                if (left <= 0) { clearInterval(resendTimer); b.disabled = false; }
+            }, 1000);
+            lbl.textContent = `আবার পাঠাতে ${left} সেকেন্ড`;
+        } catch (e) { msg(e.message, 'err'); b.disabled = false; }
+    };
+    window.tp2faVerify = async function (ev) {
+        ev && ev.preventDefault();
+        const code = $('twofaCode').value.trim();
+        if (code.length !== 6) return msg('৬ অঙ্কের কোড দিন', 'err');
+        const b = $('twofaVerifyBtn'); b.disabled = true; msg('যাচাই হচ্ছে…');
+        try { finish(await call('otp/verify', { code }), 'otp'); }
+        catch (e) { msg(e.message, 'err'); $('twofaCode').select(); }
+        b.disabled = false;
+    };
+    window.tp2faFingerprint = async function () {
+        msg('ফিঙ্গারপ্রিন্ট সেন্সরে আঙুল দিন…');
+        try {
+            const lib = await loadLib();
+            const { options } = await call('webauthn/login/options');
+            const response = await lib.startAuthentication(options);
+            finish(await call('webauthn/login/verify', { response }), 'webauthn');
+        } catch (e) { msg(friendly(e), 'err'); }
+    };
+    window.tp2faCancel = function () {
+        $('twofaScreen').classList.remove('show');
+        pendingCloud = false;
+        showLock();
+    };
+
+    /* ---------------- hooks into the existing login flow ---------------- */
+    // 1) PIN / email login succeeded → ask for the second factor
+    const _submitLock = submitLock;
+    submitLock = async function (e) {
+        await _submitLock.apply(this, arguments);
+        const opened = !$('lockScreen').classList.contains('show') && sessionStorage.getItem('toolspulse_admin_unlocked');
+        if (opened && need2FA()) show2FA();
+    };
+    // 2) live cloud data waits until 2FA is done
+    if (typeof startCloud === 'function') {
+        const _startCloud = startCloud;
+        startCloud = function () {
+            if (need2FA()) { pendingCloud = true; show2FA(); return; }
+            return _startCloud.apply(this, arguments);
+        };
+    }
+    // 3) locking hides the 2FA screen (PIN first)
+    const _showLock = showLock;
+    showLock = function () { $('twofaScreen') && $('twofaScreen').classList.remove('show'); return _showLock.apply(this, arguments); };
+    // 4) page reload while unlocked but 2FA not done yet
+    window.addEventListener('load', () => setTimeout(() => {
+        if (sessionStorage.getItem('toolspulse_admin_unlocked') && !$('lockScreen').classList.contains('show') && need2FA()) show2FA();
+        renderSettings();
+    }, 300));
+    // 5) 2FA session expired while the panel is open → ask again
+    setInterval(() => {
+        if (ON && sessionStorage.getItem('toolspulse_admin_unlocked') && !$('lockScreen').classList.contains('show') && need2FA() && !($('twofaScreen') && $('twofaScreen').classList.contains('show'))) show2FA();
+    }, 60000);
+
+    /* ---------------- Settings tab: 2FA card ---------------- */
+    function ensureSettingsCard() {
+        if ($('twofaCard')) return;
+        const sec = $('settings'); if (!sec) return;
+        const card = document.createElement('div');
+        card.className = 'card'; card.id = 'twofaCard';
+        card.innerHTML = `
+            <h3><span><i class="fa-solid fa-shield-halved"></i> টু-ফ্যাক্টর (2FA) — মোবাইল OTP ও ফিঙ্গারপ্রিন্ট</span><span id="twofaBadge" class="badge badge-off"></span></h3>
+            <p class="muted" id="twofaInfo"></p>
+            <div id="twofaFpList"></div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:6px">
+                <button type="button" class="btn btn-purple" id="twofaAddFp" onclick="tp2faAddFingerprint()"><i class="fa-solid fa-fingerprint"></i> এই ডিভাইসের ফিঙ্গারপ্রিন্ট / Face ID যুক্ত করুন</button>
+                <button type="button" class="btn btn-ghost" onclick="tp2faEndSession()"><i class="fa-solid fa-right-from-bracket"></i> 2FA সেশন শেষ করুন</button>
+            </div>`;
+        sec.insertBefore(card, sec.children[1] || null);
+    }
+    async function renderSettings() {
+        ensureSettingsCard();
+        const info = $('twofaInfo'), badge = $('twofaBadge'), list = $('twofaFpList'), add = $('twofaAddFp');
+        if (!info) return;
+        if (!ON) {
+            badge.textContent = 'বন্ধ'; badge.className = 'badge badge-blocked';
+            info.innerHTML = '2FA এখনো চালু হয়নি। Cloud Function deploy করে admin.html-এর <code>TP_ADMIN_2FA.apiBase</code>-এ তার URL বসান (README দেখুন)। ততক্ষণ শুধু PIN দিয়েই প্যানেল খুলবে।';
+            list.innerHTML = ''; add.disabled = true; return;
+        }
+        const s = session();
+        badge.textContent = s ? 'চালু · যাচাই করা' : 'চালু'; badge.className = 'badge badge-active';
+        info.innerHTML = `PIN-এর পর প্রতিবার মোবাইল OTP বা ফিঙ্গারপ্রিন্ট লাগবে। একবার যাচাই করলে এই ট্যাবে ${s ? 'সেশন চলবে ' + new Date(s.exp).toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' }) + ' পর্যন্ত' : 'কয়েক ঘণ্টা আর লাগবে না'}।` +
+            (webauthnSupported() ? '' : '<br><b style="color:var(--warning)">এই ব্রাউজার/ডিভাইসে ফিঙ্গারপ্রিন্ট (WebAuthn) সাপোর্ট নেই।</b>');
+        add.disabled = !s || !webauthnSupported();
+        if (!s) { list.innerHTML = ''; return; }
+        try {
+            const r = await call('webauthn/list', { token: s.token });
+            list.innerHTML = r.items.length ? r.items.map(it => `<div class="fp-item"><i class="fa-solid fa-fingerprint"></i><div><b>${esc(it.name)}</b><small>যুক্ত: ${new Date(it.createdAt).toLocaleString('bn-BD')}${it.lastUsedAt ? ' · শেষ ব্যবহার: ' + new Date(it.lastUsedAt).toLocaleString('bn-BD') : ''}</small></div><button type="button" class="btn btn-danger btn-sm" onclick="tp2faDeleteFp('${esc(it.id)}')"><i class="fa-solid fa-trash"></i></button></div>`).join('')
+                : '<p class="muted" style="margin:0 0 8px">এখনো কোনো ফিঙ্গারপ্রিন্ট যুক্ত করা হয়নি — শুধু OTP দিয়ে প্রবেশ করা যাবে।</p>';
+        } catch (e) { list.innerHTML = `<p class="muted" style="color:var(--danger)">${esc(e.message)}</p>`; }
+    }
+    window.tp2faAddFingerprint = async function () {
+        const s = session(); if (!s) return show2FA();
+        const name = prompt('এই ডিভাইসের একটা নাম দিন (যেমন: আমার Android ফোন / অফিস ল্যাপটপ)', /android/i.test(navigator.userAgent) ? 'Android ফোন' : /iphone|ipad/i.test(navigator.userAgent) ? 'iPhone' : 'কম্পিউটার');
+        if (name === null) return;
+        try {
+            const lib = await loadLib();
+            const { options } = await call('webauthn/register/options', { token: s.token });
+            const response = await lib.startRegistration(options);
+            await call('webauthn/register/verify', { token: s.token, response, name });
+            toast('ফিঙ্গারপ্রিন্ট যুক্ত হয়েছে — পরেরবার OTP ছাড়াই খুলতে পারবেন।', 'success');
+            try { appendActivityLog('Security', `নতুন ফিঙ্গারপ্রিন্ট যুক্ত: ${name}`); } catch (e) { }
+            renderSettings();
+        } catch (e) { toast(friendly(e), 'error'); }
+    };
+    window.tp2faDeleteFp = async function (id) {
+        const s = session(); if (!s) return show2FA();
+        if (!confirm('এই ফিঙ্গারপ্রিন্ট/ডিভাইস মুছে ফেলবেন?')) return;
+        try { await call('webauthn/delete', { token: s.token, id }); toast('মুছে ফেলা হয়েছে।', 'success'); renderSettings(); }
+        catch (e) { toast(e.message, 'error'); }
+    };
+    window.tp2faEndSession = function () {
+        sessionStorage.removeItem(KEY);
+        toast('2FA সেশন শেষ — আবার যাচাই করতে হবে।', 'warn');
+        renderSettings();
+        if (ON) show2FA();
+    };
+    if (typeof PALETTE !== 'undefined') PALETTE.push({ t: 'টু-ফ্যাক্টর (2FA) ও ফিঙ্গারপ্রিন্ট', i: 'fa-fingerprint', run: () => goTab('settings') });
+})();
+
     </script>
 </body>
 </html>
